@@ -43,3 +43,4 @@ TrackPipeline/__pycache__/
 *.pyc
 TrackPipeline/SourceData/*/build/
 TrackPipeline/Resources/
+/Captures/

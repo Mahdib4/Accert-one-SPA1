@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Spa_Concrete
+  m_Shader: {fileID: 4800000, guid: f1f2c07cf48207c47ad65d5dd7d41e49, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _NORMALMAP
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: c556ffa813616f44ab4318a84862fb1f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 077974743c7232441864d174d43bc0a2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 1.15
+    - _Cull: 2
+    - _DetailScale: 0.85
+    - _DetailStrength: 0.55
+    - _GlassChromaWeight: 0.55
+    - _GlassLumaMax: 0.34
+    - _GlassMetallic: 0.35
+    - _GlassSmoothness: 0.9
+    - _InteriorDepth: 0.7
+    - _MacroVar: 0.45
+    - _Metallic: 0
+    - _RainDarken: 0.24
+    - _Smoothness: 0.2
+    - _SnowAmount: 0.85
+    - _SurfaceMode: 2
+    - _VertexColorTint: 1
+    - _Weathering: 0.42
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _GlassTint: {r: 0.78, g: 0.86, b: 0.94, a: 1}
+    - _WindowGridScale: {r: 2.2, g: 3, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

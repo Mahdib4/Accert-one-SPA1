@@ -1,0 +1,196 @@
+fileFormatVersion: 2
+guid: 940853b59c78d614c9e19bfe9ab667ce
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 715df9372183c47e389bb6e19fbc3b52, type: 3}
+  editorImportSettings:
+    generateSecondaryUVSet: 0
+  importSettings:
+    nodeNameMethod: 1
+    animationMethod: 2
+    generateMipMaps: 1
+    texturesReadable: 0
+    defaultMinFilterMode: 9729
+    defaultMagFilterMode: 9729
+    anisotropicFilterLevel: 1
+  instantiationSettings:
+    mask: -1
+    layer: 0
+    skinUpdateWhenOffscreen: 1
+    lightIntensityFactor: 1
+    sceneObjectCreation: 2
+  assetDependencies:
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_track_asphalt.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_track_asphalt.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_asphalt_n.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_asphalt_n.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_kerb.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_kerb.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_runoff_dark.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_runoff_dark.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_gravel.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_gravel.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_gravel_n.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_gravel_n.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_barrier_concrete.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_barrier_concrete.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_fence.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_fence.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_banners.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_banners.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_block_barrier.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_block_barrier.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_grid_marks.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_grid_marks.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_concrete.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_concrete.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_pavement_n.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_pavement_n.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_armco.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_armco.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_pit_asphalt.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_pit_asphalt.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_pit_attenuator.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_pit_attenuator.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_pitdecals.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_pitdecals.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_pit_sign_80.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_pit_sign_80.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_flag_panel.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_flag_panel.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_pit_stand.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_pit_stand.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_runoff_stripe.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_runoff_stripe.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_startline.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_startline.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_grass.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_grass.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_grass_n.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_grass_n.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_forest_floor.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_forest_floor.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_forest_floor_n.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_forest_floor_n.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_water.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_water.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_water_n.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_water_n.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_street_asphalt.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_street_asphalt.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_facade_quarry_2k.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_facade_quarry_2k.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_facade_quarry_n_2k.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_facade_quarry_n_2k.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_slate_roof.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_slate_roof.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_slate_roof_n.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_slate_roof_n.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_facade_endurance_2k.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_facade_endurance_2k.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_facade_endurance_n_2k.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_facade_endurance_n_2k.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_roof_membrane.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_roof_membrane.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_roof_membrane_n.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_roof_membrane_n.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_facade_modern_2k.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_facade_modern_2k.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_facade_modern_n_2k.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_facade_modern_n_2k.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_crowd_2k.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_crowd_2k.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_grandstand_seats.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_grandstand_seats.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_tower_glass.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_tower_glass.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_tower_glass_n.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_tower_glass_n.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_pit_garage_2k.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_pit_garage_2k.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_pit_garage_n_2k.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_pit_garage_n_2k.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_truck_livery.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_truck_livery.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_timber.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_timber.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_timber_n.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_timber_n.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_brake_boards.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_brake_boards.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_trackkit.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_trackkit.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_video_screen.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_video_screen.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_bridge_banners.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_bridge_banners.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_veg_foliage_2k.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_veg_foliage_2k.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_veg_bark_2k.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_veg_bark_2k.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_veg_bark_n_2k.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\linear_spa_veg_bark_n_2k.png
+  - type: 1
+    originalUri: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_backdrop_woods.png
+    assetPath: Assets\Models\Circuits\SpaCircuit\MobileTextures\srgb_spa_backdrop_woods.png
+  reportItems: []

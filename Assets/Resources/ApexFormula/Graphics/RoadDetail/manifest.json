@@ -43,6 +43,72 @@
    "meanBefore": 0.373,
    "target": 0.42,
    "solid": false
+  },
+  {
+   "circuit": "SpaCircuit",
+   "material": "Spa_Asphalt",
+   "mode": "detail",
+   "tint": 1.0,
+   "detailTiling": 12.0,
+   "normalStrength": 0.42,
+   "meanBefore": 0.29,
+   "target": 0.42,
+   "solid": false
+  },
+  {
+   "circuit": "SpaCircuit",
+   "material": "Spa_RunOff",
+   "mode": "detail",
+   "tint": 1.0,
+   "detailTiling": 8.0,
+   "normalStrength": 0.42,
+   "meanBefore": 0.2,
+   "target": 0.42,
+   "solid": false
+  },
+  {
+   "circuit": "SpaCircuit",
+   "material": "Spa_RunOffStripe",
+   "mode": "detail",
+   "tint": 1.0,
+   "detailTiling": 6.0,
+   "normalStrength": 0.42,
+   "meanBefore": 0.348,
+   "target": 0.42,
+   "solid": false
+  },
+  {
+   "circuit": "SpaCircuit",
+   "material": "Spa_Gravel",
+   "mode": "detail",
+   "tint": 0.873,
+   "detailTiling": 6.0,
+   "normalStrength": 0.42,
+   "meanBefore": 0.481,
+   "target": 0.42,
+   "solid": false
+  },
+  {
+   "circuit": "SpaCircuit",
+   "material": "Spa_StreetAsphalt",
+   "mode": "detail",
+   "tint": 1.0,
+   "detailTiling": 8.0,
+   "normalStrength": 0.42,
+   "meanBefore": 0.391,
+   "target": 0.42,
+   "solid": false
+  },
+  {
+   "circuit": "SpaCircuit",
+   "material": "Spa_PitLane",
+   "mode": "detail",
+   "tint": 1.0,
+   "detailTiling": 8.0,
+   "normalStrength": 0.42,
+   "meanBefore": 0.373,
+   "target": 0.42,
+   "solid": false
   }
  ]
 }

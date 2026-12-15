@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Spa_Water
+  m_Shader: {fileID: 4800000, guid: 1fa2fc1a363527d4da14907f1b5e66f5, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _WaveMap:
+        m_Texture: {fileID: 2800000, guid: c3b65e653e386d34aa89b2f71e09eb9d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Fresnel0: 0.02
+    - _ReflectionRoughness: 0.08
+    - _ReflectionStrength: 0.92
+    - _SunGlint: 14
+    - _SunSharpness: 650
+    - _WaveFadeDistance: 220
+    m_Colors:
+    - _DeepColor: {r: 0.016, g: 0.052, b: 0.064, a: 1}
+    - _ShallowColor: {r: 0.044, g: 0.125, b: 0.132, a: 1}
+    - _WaveStrength: {r: 0.85, g: 0.22, b: 0, a: 0}
+    - _WaveTiling: {r: 18, g: 42, b: 0, a: 0}
+    - _WaveVelocity: {r: 0.22, g: 0.1, b: -0.12, a: 0.17}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

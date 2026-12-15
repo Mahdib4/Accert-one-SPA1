@@ -11,6 +11,18 @@
   {
    "path": "Assets/Models/Circuits/DubaiCircuit/MobileTextures/srgb_dubai_veg_foliage_2k.png",
    "cutoff": 0.45
+  },
+  {
+   "path": "Assets/Models/Circuits/SpaCircuit/MobileTextures/srgb_spa_fence.png",
+   "cutoff": 0.5
+  },
+  {
+   "path": "Assets/Models/Circuits/SpaCircuit/MobileTextures/srgb_spa_crowd_2k.png",
+   "cutoff": 0.48
+  },
+  {
+   "path": "Assets/Models/Circuits/SpaCircuit/MobileTextures/srgb_spa_veg_foliage_2k.png",
+   "cutoff": 0.42
   }
  ]
 }

@@ -1,0 +1,24 @@
+Pit lane round 3 (Tools/pit_lane_extract_nov05.py --relayout, November 8 2026, data module): curve radius and
+driven-path clearance of the box curves (finding 1), the 15 m/s2 road cap in the pit-loss model and the lines and
+boxes re-placed for the loss targets (finding 3), fresh notes (finding 6). Paths as round 2 left them (no smoothing).
+Rules: every box-out, box-in (and with a queue spot queue-in) Hermite turns on at least 9 m; the path the car
+drives (pure pursuit, look clamp(3.5 + 0.35 v, 3.5, 12) on curves and 18 on the lane, kinematic bicycle, 3.6 m
+wheelbase, 24 deg lock) clears the parked neighbours and the queued car by 0.5 m; the pitch stays at 20 m or more
+where 12 boxes fit at it; 8 boxes where no 12-box row passes the rules, or where 12 boxes at the floor stay more
+than 1.5 s over the target and 8 boxes land within it or cut the excess by 1.0 s; the double-stack queue spot only
+where the ideal queue sweeps clear 0.5 m and the driven ones 0.5 m.
+
+Columns: loss = estimated pit loss s (runtime driver model, calibrated on the November 6 captures) with the 15 m/s2
+road cap (before: also with the round-2 10 m/s2 cap); zone m; boxes x pitch m; queue = double-stack queue spot;
+r = smallest curve radius m (box-out / box-in); g = smallest driven gap m (box-out to the next car / box-in to the
+neighbours); ideal = round-2 ideal sweeps m (box-out vs stationary / box-in); cross = worst box cross-slope %.
+
+SpaCircuit (mesh, written)
+  before loss  22.2 (cap 10: 23.7) (target 24.5, -2.3)  zone 398  12 x 22.0  queue none   r 17.0 / 11.4  g 1.78 / 1.68  ideal 2.38 / 1.82  cross  0.3
+         roads 122 / 178 m in  5.3 /  6.9 s, split 21.5 m/s
+  after  loss  23.0 (target 24.5, -1.5)  zone 446  12 x 20.0  queue none   r  9.8 / 17.0  g 1.24 / 2.08  ideal 1.80 / 2.16  cross  0.3
+         roads  82 / 170 m in  4.0 /  6.5 s, split 21.5 m/s
+         zone range 80..528 m (447 m), 775 of 775 box positions valid
+         queue spot 6.5 m back: ideal queue sweeps 0.32 m, driven -
+         queue spot 6.0 m back: ideal queue sweeps 0.38 m, driven -
+

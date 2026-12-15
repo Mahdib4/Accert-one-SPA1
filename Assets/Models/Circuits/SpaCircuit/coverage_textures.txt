@@ -1,0 +1,3 @@
+srgb_spa_fence.png cutoff=0.5
+srgb_spa_crowd_2k.png cutoff=0.48
+srgb_spa_veg_foliage_2k.png cutoff=0.42
