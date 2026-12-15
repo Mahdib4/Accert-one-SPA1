@@ -1,0 +1,188 @@
+{
+ "circuits": [
+  {
+   "circuit": "DubaiCircuit",
+   "lapLength": 5271.2,
+   "gain": 0.98,
+   "dustColor": [
+    0.295,
+    0.265,
+    0.215
+   ]
+  }
+ ],
+ "entries": [
+  {
+   "circuit": "DubaiCircuit",
+   "material": "Dubai_Asphalt",
+   "kind": "lap",
+   "gain": 0.98,
+   "dustColor": [
+    0.295,
+    0.265,
+    0.215
+   ],
+   "smoothness": 0.2,
+   "microNormal": 0.9,
+   "microTile": 2.0,
+   "microTile2": 7.34,
+   "midTile": 6.0,
+   "midAlbedo": 0.35,
+   "rubberDark": 0.62,
+   "dustAmount": 0.48,
+   "marbleDark": 0.6,
+   "patchDark": 0.16,
+   "seamDark": 0.48,
+   "paintWear": 0.35
+  },
+  {
+   "circuit": "DubaiCircuit",
+   "material": "Dubai_RunOff",
+   "kind": "nolap",
+   "gain": 0.98,
+   "dustColor": [
+    0.295,
+    0.265,
+    0.215
+   ],
+   "smoothness": 0.2,
+   "microNormal": 0.9,
+   "microTile": 2.0,
+   "microTile2": 7.34,
+   "midTile": 6.0,
+   "midAlbedo": 0.35,
+   "rubberDark": 0.62,
+   "dustAmount": 0.48,
+   "marbleDark": 0.6,
+   "patchDark": 0.16,
+   "seamDark": 0.48,
+   "paintWear": 0.35
+  },
+  {
+   "circuit": "DubaiCircuit",
+   "material": "Dubai_RunOffStripe",
+   "kind": "nolap",
+   "gain": 0.98,
+   "dustColor": [
+    0.295,
+    0.265,
+    0.215
+   ],
+   "smoothness": 0.2,
+   "microNormal": 0.9,
+   "microTile": 2.0,
+   "microTile2": 7.34,
+   "midTile": 6.0,
+   "midAlbedo": 0.35,
+   "rubberDark": 0.62,
+   "dustAmount": 0.48,
+   "marbleDark": 0.6,
+   "patchDark": 0.16,
+   "seamDark": 0.48,
+   "paintWear": 0.35
+  },
+  {
+   "circuit": "DubaiCircuit",
+   "material": "Dubai_PitLane",
+   "kind": "nolap",
+   "gain": 0.98,
+   "dustColor": [
+    0.295,
+    0.265,
+    0.215
+   ],
+   "smoothness": 0.2,
+   "microNormal": 0.9,
+   "microTile": 2.0,
+   "microTile2": 7.34,
+   "midTile": 6.0,
+   "midAlbedo": 0.35,
+   "rubberDark": 0.62,
+   "dustAmount": 0.48,
+   "marbleDark": 0.6,
+   "patchDark": 0.16,
+   "seamDark": 0.48,
+   "paintWear": 0.35
+  },
+  {
+   "circuit": "DubaiCircuit",
+   "material": "Dubai_Kerb",
+   "kind": "kerb",
+   "gain": 1.0,
+   "dustColor": [
+    0.295,
+    0.265,
+    0.215
+   ],
+   "normal": "DubaiCircuit_kerb_normal.png",
+   "mask": "DubaiCircuit_kerb_mask.png",
+   "baseTileV": 1.0,
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "normalScale": 1.0,
+   "grimeAmount": 0.28,
+   "grimeTile": 3.7,
+   "kerbRubber": 0.55
+  },
+  {
+   "circuit": "DubaiCircuit",
+   "material": "Dubai_ConcreteBarrier",
+   "kind": "wall",
+   "gain": 1.0,
+   "dustColor": [
+    0.295,
+    0.265,
+    0.215
+   ],
+   "normal": "DubaiCircuit_wall_normal.png",
+   "mask": "DubaiCircuit_wall_mask.png",
+   "baseTileV": 1.0,
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "normalScale": 1.0,
+   "grimeAmount": 0.28,
+   "grimeTile": 3.7,
+   "kerbRubber": 0.0
+  },
+  {
+   "circuit": "DubaiCircuit",
+   "material": "Dubai_Tyres",
+   "kind": "foam",
+   "gain": 1.0,
+   "dustColor": [
+    0.295,
+    0.265,
+    0.215
+   ],
+   "normal": "DubaiCircuit_foam_normal.png",
+   "mask": "DubaiCircuit_foam_mask.png",
+   "baseTileV": 1.0,
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "normalScale": 1.0,
+   "grimeAmount": 0.28,
+   "grimeTile": 3.7,
+   "kerbRubber": 0.0
+  },
+  {
+   "circuit": "DubaiCircuit",
+   "material": "Dubai_TunnelWall",
+   "kind": "tunnel",
+   "gain": 1.0,
+   "dustColor": [
+    0.295,
+    0.265,
+    0.215
+   ],
+   "normal": "DubaiCircuit_tunnel_normal.png",
+   "mask": "DubaiCircuit_tunnel_mask.png",
+   "baseTileV": 1.0,
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "normalScale": 1.0,
+   "grimeAmount": 0.28,
+   "grimeTile": 3.7,
+   "kerbRubber": 0.0
+  }
+ ]
+}

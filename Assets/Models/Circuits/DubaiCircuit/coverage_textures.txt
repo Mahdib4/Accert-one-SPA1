@@ -1,0 +1,3 @@
+srgb_dubai_fence.png cutoff=0.5
+srgb_dubai_crowd_2k.png cutoff=0.48
+srgb_dubai_veg_foliage_2k.png cutoff=0.45

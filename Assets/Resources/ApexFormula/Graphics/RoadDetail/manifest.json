@@ -1,0 +1,48 @@
+{
+ "entries": [
+  {
+   "circuit": "DubaiCircuit",
+   "material": "Dubai_Asphalt",
+   "mode": "detail",
+   "tint": 1.0,
+   "detailTiling": 12.0,
+   "normalStrength": 0.4,
+   "meanBefore": 0.293,
+   "target": 0.42,
+   "solid": false
+  },
+  {
+   "circuit": "DubaiCircuit",
+   "material": "Dubai_RunOff",
+   "mode": "detail",
+   "tint": 0.891,
+   "detailTiling": 8.0,
+   "normalStrength": 0.4,
+   "meanBefore": 0.472,
+   "target": 0.42,
+   "solid": false
+  },
+  {
+   "circuit": "DubaiCircuit",
+   "material": "Dubai_RunOffStripe",
+   "mode": "detail",
+   "tint": 0.973,
+   "detailTiling": 6.0,
+   "normalStrength": 0.4,
+   "meanBefore": 0.432,
+   "target": 0.42,
+   "solid": false
+  },
+  {
+   "circuit": "DubaiCircuit",
+   "material": "Dubai_PitLane",
+   "mode": "detail",
+   "tint": 1.0,
+   "detailTiling": 8.0,
+   "normalStrength": 0.4,
+   "meanBefore": 0.373,
+   "target": 0.42,
+   "solid": false
+  }
+ ]
+}

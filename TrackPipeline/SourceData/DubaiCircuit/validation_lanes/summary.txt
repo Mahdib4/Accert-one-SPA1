@@ -1,0 +1,23 @@
+Pit lane round 3 (Tools/pit_lane_extract_nov05.py --relayout, November 8 2026, data module): curve radius and
+driven-path clearance of the box curves (finding 1), the 15 m/s2 road cap in the pit-loss model and the lines and
+boxes re-placed for the loss targets (finding 3), fresh notes (finding 6). Paths as round 2 left them (no smoothing).
+Rules: every box-out, box-in (and with a queue spot queue-in) Hermite turns on at least 9 m; the path the car
+drives (pure pursuit, look clamp(3.5 + 0.35 v, 3.5, 12) on curves and 18 on the lane, kinematic bicycle, 3.6 m
+wheelbase, 24 deg lock) clears the parked neighbours and the queued car by 0.5 m; the pitch stays at 20 m or more
+where 12 boxes fit at it; 8 boxes where no 12-box row passes the rules, or where 12 boxes at the floor stay more
+than 1.5 s over the target and 8 boxes land within it or cut the excess by 1.0 s; the double-stack queue spot only
+where the ideal queue sweeps clear 0.5 m and the driven ones 0.5 m.
+
+Columns: loss = estimated pit loss s (runtime driver model, calibrated on the November 6 captures) with the 15 m/s2
+road cap (before: also with the round-2 10 m/s2 cap); zone m; boxes x pitch m; queue = double-stack queue spot;
+r = smallest curve radius m (box-out / box-in); g = smallest driven gap m (box-out to the next car / box-in to the
+neighbours); ideal = round-2 ideal sweeps m (box-out vs stationary / box-in); cross = worst box cross-slope %.
+
+DubaiCircuit (mesh, written)
+  before loss  28.7 (cap 10: 30.8) (target 28.5, +0.2)  zone 316  12 x 22.0  queue 6.5    r 16.9 / 11.4  g 1.78 / 1.68  ideal 2.38 / 1.82  cross  0.0
+         roads 106 / 600 m in  2.8 / 20.3 s, split 48.5 m/s
+  after  loss  28.5 (target 28.5, +0.0)  zone 330  12 x 22.0  queue 6.5    r  9.8 / 20.9  g 1.45 / 2.11  ideal 1.86 / 2.19  cross  0.0
+         roads  82 / 610 m in  2.3 / 20.6 s, split 48.5 m/s
+         zone range 80..440 m (359 m), 599 of 599 box positions valid
+         queue spot 6.5 m back: ideal queue sweeps 0.89 m, driven 0.80 m (kept)
+
