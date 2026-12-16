@@ -109,6 +109,72 @@
    "meanBefore": 0.373,
    "target": 0.42,
    "solid": false
+  },
+  {
+   "circuit": "SuzukaCircuit",
+   "material": "Suzuka_Asphalt",
+   "mode": "detail",
+   "tint": 1.0,
+   "detailTiling": 12.0,
+   "normalStrength": 0.42,
+   "meanBefore": 0.324,
+   "target": 0.42,
+   "solid": false
+  },
+  {
+   "circuit": "SuzukaCircuit",
+   "material": "Suzuka_RunOff",
+   "mode": "detail",
+   "tint": 1.0,
+   "detailTiling": 8.0,
+   "normalStrength": 0.42,
+   "meanBefore": 0.224,
+   "target": 0.42,
+   "solid": false
+  },
+  {
+   "circuit": "SuzukaCircuit",
+   "material": "Suzuka_RunOffStripe",
+   "mode": "detail",
+   "tint": 0.888,
+   "detailTiling": 6.0,
+   "normalStrength": 0.42,
+   "meanBefore": 0.473,
+   "target": 0.42,
+   "solid": false
+  },
+  {
+   "circuit": "SuzukaCircuit",
+   "material": "Suzuka_Gravel",
+   "mode": "detail",
+   "tint": 0.731,
+   "detailTiling": 6.0,
+   "normalStrength": 0.42,
+   "meanBefore": 0.574,
+   "target": 0.42,
+   "solid": false
+  },
+  {
+   "circuit": "SuzukaCircuit",
+   "material": "Suzuka_StreetAsphalt",
+   "mode": "detail",
+   "tint": 1.0,
+   "detailTiling": 8.0,
+   "normalStrength": 0.42,
+   "meanBefore": 0.391,
+   "target": 0.42,
+   "solid": false
+  },
+  {
+   "circuit": "SuzukaCircuit",
+   "material": "Suzuka_PitLane",
+   "mode": "detail",
+   "tint": 1.0,
+   "detailTiling": 8.0,
+   "normalStrength": 0.42,
+   "meanBefore": 0.373,
+   "target": 0.42,
+   "solid": false
   }
  ]
 }

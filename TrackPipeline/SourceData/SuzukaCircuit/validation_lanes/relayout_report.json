@@ -1,0 +1,158 @@
+[
+ {
+  "name": "SuzukaCircuit",
+  "mode": "mesh",
+  "log": [
+   "zone range 90..694 m (604 m), 1068 of 1088 box positions valid",
+   "queue spot 6.5 m back: ideal queue sweeps 0.56 m, driven 0.36 m",
+   "queue spot 6.0 m back: ideal queue sweeps 0.32 m, driven -"
+  ],
+  "fails": [],
+  "errors": [],
+  "sweep_errors": [],
+  "before": {
+   "length": 754.0982237671482,
+   "zone": 498.066170566852,
+   "entry_road": 114.01289139725128,
+   "exit_road": 142.01916180304488,
+   "boxes": 12,
+   "pitch": 22.0,
+   "queue": false,
+   "queue_back": 6.5,
+   "cross": [
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005
+   ],
+   "est": 28.38710269341837,
+   "lane": 37.75477799763438,
+   "ref": 9.367675304216005,
+   "target": 22.5,
+   "v_split": 28.46871047022346,
+   "t_entry": 3.5780121975326526,
+   "t_exit": 4.1396424984787075,
+   "road_rmin": 48.630660223453134,
+   "sweeps": {
+    "out_stat": 2.379,
+    "queue_in": 0.597,
+    "out_queue": 1.428,
+    "box_in": 1.818,
+    "queue_box": 0.854
+   },
+   "ribbons_now": [],
+   "ribbons_fixed": [],
+   "measured": null,
+   "curves": {
+    "r_out": 16.678,
+    "r_in": 11.411,
+    "r_qin": 99.0,
+    "g_out": 1.773,
+    "g_in": 1.682,
+    "g_out_q": 99.0,
+    "g_qin": 99.0
+   },
+   "waiver": 0.0,
+   "est_cap10": 28.797413352510326
+  },
+  "after": {
+   "length": 754.0982237671482,
+   "zone": 292.03862104241693,
+   "entry_road": 90.0099156132348,
+   "exit_road": 372.04968711149644,
+   "boxes": 12,
+   "pitch": 21.0,
+   "queue": false,
+   "queue_back": 6.5,
+   "cross": [
+    0.0051,
+    0.005,
+    0.005,
+    0.0051,
+    0.005,
+    0.0051,
+    0.005,
+    0.0051,
+    0.005,
+    0.005,
+    0.005,
+    0.005
+   ],
+   "est": 23.41899366989317,
+   "lane": 32.786668974109176,
+   "ref": 9.367675304216005,
+   "target": 22.5,
+   "v_split": 28.46871047022346,
+   "t_entry": 2.9487129749714986,
+   "t_exit": 8.21820563793363,
+   "road_rmin": 48.630660223453134,
+   "sweeps": {
+    "out_stat": 1.832,
+    "queue_in": 0.975,
+    "out_queue": 0.563,
+    "box_in": 2.174,
+    "queue_box": 0.818
+   },
+   "ribbons_now": [
+    [
+     "surface 0",
+     0,
+     0.03,
+     false
+    ]
+   ],
+   "ribbons_fixed": [
+    [
+     "surface 0",
+     0,
+     0.03,
+     false
+    ]
+   ],
+   "measured": null,
+   "curves": {
+    "r_out": 9.717,
+    "r_in": 15.234,
+    "r_qin": 99.0,
+    "g_out": 1.293,
+    "g_in": 2.098,
+    "g_out_q": 99.0,
+    "g_qin": 99.0
+   },
+   "waiver": 0.0
+  },
+  "info": {
+   "pitch": 21.0,
+   "count": 12,
+   "queue": true,
+   "loss": 23.543042011614588,
+   "floor": true,
+   "min_gap": 21.0,
+   "even": true,
+   "lateral": [
+    4.2,
+    4.2
+   ],
+   "t_ref": 9.367675304216005,
+   "ref_measured": false,
+   "zone": 292.03862104241693,
+   "zone_range": [
+    90.0099156132348,
+    693.5982237671482
+   ],
+   "worst_cross": 0.005105993545835297,
+   "r_min": 9.717,
+   "g_min": 1.293,
+   "why": ""
+  },
+  "written": true
+ }
+]

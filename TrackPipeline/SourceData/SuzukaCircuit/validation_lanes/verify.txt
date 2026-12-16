@@ -1,0 +1,10 @@
+Round 3 verification of the pit JSONs on disk (Tools/pit_lane_extract_nov05.py --verify, read-only, road cap 15 m/s2).
+cols: invariants (stored probe) / fresh probe fails / sweep, curve and driven-path errors / ribbons clamped or
+refused (round-2 runtime); pitch m, queue spot, worst box cross-slope % (waiver), min sweep gaps m (box-out vs
+stationary, box-in, queue-in, box-out vs queued, queued vs boxed), curve radii m (box-out / box-in), driven gaps
+m (box-out / box-in), estimated loss s vs target.
+
+SuzukaCircuit      OK   inv ok | fresh ok | sweeps ok | ribbons ok
+                        12 boxes pitch 21.0, queue none, cross max 0.5 %, gaps 1.83 / 2.17 / 0.97 / 0.56 / 0.82, radii 9.7 / 15.2, driven 1.29 / 2.10, loss 23.4 vs 22.5, stored-vs-fresh ground 0.001 m
+
+1 of 1 JSONs pass every check

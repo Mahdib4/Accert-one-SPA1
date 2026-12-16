@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Suzuka_ForestFloor
+  m_Shader: {fileID: 4800000, guid: 0cf534d10eac1e542bd525f695fb1998, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 337f6dcafbe31564e861bc9251c9e19a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 8de83b4d1e670da4e81fb8ea81e949e0, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MacroMap:
+        m_Texture: {fileID: 2800000, guid: cfd463094b5f25e42a0098d04d687b69, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 1.25
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _DampStrength: 0.4
+    - _Desaturate: 0.14
+    - _DryStrength: 0.12
+    - _FineScale: 0.85
+    - _FineStrength: 0.55
+    - _FuzzStrength: 0.045
+    - _MacroScale: 26
+    - _Metallic: 0
+    - _MicroScale: 2.6
+    - _MidScale: 14.5
+    - _Smoothness: 0.04
+    - _StripeStrength: 0
+    - _StripeWidth: 6
+    - _Surface: 0
+    - _VertexColorTint: 1
+    m_Colors:
+    - _BaseColor: {r: 0.92, g: 1.08, b: 0.84, a: 1}
+    - _DryColor: {r: 0.7, g: 0.69, b: 0.39999998, a: 1}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _FuzzColor: {r: 0.56, g: 0.53999996, b: 0.33999997, a: 1}
+    - _SlopeDirtTint: {r: 0.56, g: 0.47999996, b: 0.31999996, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

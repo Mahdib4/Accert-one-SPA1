@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Suzuka_BackdropTerrain
+  m_Shader: {fileID: 4800000, guid: fe00eeaf42eada044bdd2a4e04e70fb1, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: c32ccd4d95e16494abc0318135372e17, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailMap:
+        m_Texture: {fileID: 2800000, guid: d7869405d633a8140bfdba0a4b26c5f3, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _DetailStrength: 0.62
+    - _FlatBase: 0
+    - _RockAmount: 0.38
+    - _ScrubAmount: 0.72
+    - _VertexTint: 0
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _DetailSize: {r: 24, g: 150, b: 800, a: 0}
+    - _RockColor: {r: 0.32, g: 0.33, b: 0.3, a: 1}
+    - _ScrubColor: {r: 0.11, g: 0.22, b: 0.11, a: 1}
+    - _SlopeRange: {r: 0.1, g: 0.38, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
