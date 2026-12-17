@@ -98,15 +98,16 @@ def extract_glb_images(glb_path: Path, mapping: dict):
 
 
 def calibrate_forest_foliage(path: Path):
-    """Tune European pine/beech/oak leaf tone & dilate alpha edges for zero mip halos."""
+    """Tune European pine/beech/oak leaf tone for lush Ardennes depth & dilate alpha edges (zero mip halos)."""
     arr = np.asarray(Image.open(path).convert('RGBA'), np.uint8)
     rgb = arr[..., :3].astype(np.float32)
     alpha = arr[..., 3]
     vis = alpha > 16
     if vis.any():
-        # Rich deep Ardennes green balance
-        rgb[..., 0] = np.where(vis, rgb[..., 0] * 0.92, rgb[..., 0])
-        rgb[..., 1] = np.where(vis, np.minimum(255.0, rgb[..., 1] * 1.03), rgb[..., 1])
+        # Rich Ardennes emerald/spruce balance with clean sun contrast
+        rgb[..., 0] = np.where(vis, rgb[..., 0] * 0.90, rgb[..., 0])
+        rgb[..., 1] = np.where(vis, np.minimum(255.0, rgb[..., 1] * 1.06), rgb[..., 1])
+        rgb[..., 2] = np.where(vis, rgb[..., 2] * 0.92, rgb[..., 2])
     out = np.dstack([np.clip(rgb, 0, 255).astype(np.uint8), alpha])
     atomic_save_img(Image.fromarray(out, 'RGBA'), path)
     bleed_rgba(path)
@@ -124,19 +125,26 @@ def make_road_kerb_gravel():
     arr[:, 1023 - edge_px, :] = arr[:, 1023 - edge_px, :] * 0.5 + np.array([116, 116, 114], np.float32)
     atomic_save_img(Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), 'RGB'), TEX_OUT / 'srgb_spa_track_asphalt.png')
 
-    # 2. Belgian Red & Gold-Yellow Spa Kerb (512x512)
+    # 2. Belgian Crimson & Gold-Yellow Spa Kerb (512x512 with concrete tooth grain + tire scuffs)
     W, H = 512, 512
+    src_k = RES / 'track_materials' / 'kerbs_and_barriers' / 'srgb_silverstone_kerb.png'
+    if src_k.exists():
+        k_raw = np.asarray(Image.open(src_k).convert('RGB').resize((W, H), Image.Resampling.LANCZOS), np.float32)
+        k_lum = (0.3 * k_raw[..., 0] + 0.59 * k_raw[..., 1] + 0.11 * k_raw[..., 2]) / 255.0
+        grain_k = np.clip(0.84 + 0.28 * (k_lum - k_lum.mean() + 0.5), 0.72, 1.06)[..., None]
+    else:
+        grain_k = np.ones((H, W, 1), np.float32)
     k_arr = np.zeros((H, W, 3), np.float32)
-    red = np.array([196, 30, 36], np.float32)
-    yellow = np.array([236, 192, 28], np.float32)
-    slate = np.array([64, 68, 74], np.float32)
-    k_arr[:H // 2, :, :] = red
-    k_arr[H // 2:, :, :] = yellow
-    k_arr[:, int(W * 0.84):, :] = slate
+    red = np.array([204.0, 30.0, 36.0], np.float32)
+    yellow = np.array([240.0, 194.0, 28.0], np.float32)
+    slate = np.array([64.0, 68.0, 74.0], np.float32)
+    k_arr[:H // 2, :, :] = red * grain_k[:H // 2]
+    k_arr[H // 2:, :, :] = yellow * grain_k[H // 2:]
+    k_arr[:, int(W * 0.84):, :] = slate * grain_k[:, int(W * 0.84):]
     rng = np.random.default_rng(1921)
-    noise = rng.normal(0.0, 5.0, (H, W, 1)).astype(np.float32)
+    noise = rng.normal(0.0, 4.0, (H, W, 1)).astype(np.float32)
     u = np.linspace(0, 1, W)[None, :, None]
-    scuff = np.exp(-0.5 * ((u - 0.16) / 0.11) ** 2) * 34.0
+    scuff = np.exp(-0.5 * ((u - 0.16) / 0.11) ** 2) * 28.0
     k_arr = np.clip(k_arr + noise - scuff, 0, 255).astype(np.uint8)
     atomic_save_img(Image.fromarray(k_arr, 'RGB'), TEX_OUT / 'srgb_spa_kerb.png')
 
@@ -174,15 +182,15 @@ def make_road_kerb_gravel():
 
 def make_meadow_forest_water():
     copy_resized(RES / 'track_materials/grass_and_ground/srgb_silverstone_grass.png',
-                 TEX_OUT / 'srgb_spa_grass.png', 1024, tint_rgb=(0.90, 0.98, 0.88))
+                 TEX_OUT / 'srgb_spa_grass.png', 1024, tint_rgb=(0.98, 1.12, 0.86))
     copy_resized(RES / 'track_materials/grass_and_ground/linear_silverstone_grass_normal.png',
                  TEX_OUT / 'linear_spa_grass_n.png', 1024, mode='RGB')
     copy_resized(RES / 'track_materials/grass_and_ground/srgb_monza_forest_floor.png',
-                 TEX_OUT / 'srgb_spa_forest_floor.png', 1024, tint_rgb=(0.92, 0.96, 0.88))
+                 TEX_OUT / 'srgb_spa_forest_floor.png', 1024, tint_rgb=(0.92, 1.04, 0.84))
     copy_resized(RES / 'track_materials/grass_and_ground/linear_monza_forest_floor_normal.png',
                  TEX_OUT / 'linear_spa_forest_floor_n.png', 1024, mode='RGB')
     copy_resized(RES / 'track_materials/grass_and_ground/srgb_monza_backdrop_woods.png',
-                 TEX_OUT / 'srgb_spa_backdrop_woods.png', 1024, tint_rgb=(0.90, 0.95, 0.88))
+                 TEX_OUT / 'srgb_spa_backdrop_woods.png', 1024, tint_rgb=(0.90, 1.04, 0.82))
     copy_resized(RES / 'track_materials/grass_and_ground/srgb_monaco_water.png',
                  TEX_OUT / 'srgb_spa_water.png', 1024, tint_rgb=(0.76, 0.94, 0.88))
     copy_resized(RES / 'track_materials/grass_and_ground/linear_water_normal.png',
@@ -675,6 +683,17 @@ def main():
     copy_resized(RES / 'track_materials/road_and_surfaces/srgb_monaco_street_asphalt.png', TEX_OUT / 'srgb_spa_street_asphalt.png', 1024)
     copy_resized(RES / 'track_materials/road_and_surfaces/srgb_monaco_street_asphalt.png', TEX_OUT / 'srgb_spa_pit_asphalt.png', 1024, tint_rgb=(0.94, 0.96, 1.0))
     copy_resized(RES / 'track_materials/road_and_surfaces/srgb_monaco_concrete.png', TEX_OUT / 'srgb_spa_concrete.png', 1024)
+    # Add architectural precast formwork panel seams & tie-rod dots for grandstand podiums, risers & walls
+    with Image.open(TEX_OUT / 'srgb_spa_concrete.png') as ci:
+        ca = np.asarray(ci.convert('RGB'), np.float32)
+    for y_s in range(0, 1024, 128):
+        ca[y_s:min(1024, y_s + 3), :, :] *= 0.84
+    for x_s in range(0, 1024, 256):
+        ca[:, x_s:min(1024, x_s + 3), :] *= 0.86
+    for y_t in range(64, 1024, 128):
+        for x_t in range(64, 1024, 128):
+            ca[y_t - 3:y_t + 3, x_t - 3:x_t + 3, :] *= 0.72
+    atomic_save_img(Image.fromarray(np.clip(ca, 0, 255).astype(np.uint8), 'RGB'), TEX_OUT / 'srgb_spa_concrete.png')
     copy_resized(RES / 'track_materials/road_and_surfaces/srgb_monaco_pavement.png', TEX_OUT / 'srgb_spa_pavement.png', 1024)
     copy_resized(RES / 'track_materials/road_and_surfaces/linear_monaco_pavement_n.png', TEX_OUT / 'linear_spa_pavement_n.png', 1024, mode='RGB')
 
@@ -693,11 +712,11 @@ def main():
     copy_resized(RES / 'track_materials/pit_lane/pit_attenuator.png', TEX_OUT / 'srgb_spa_pit_attenuator.png', 1024)
     copy_resized(RES / 'track_materials/pit_lane/pit_sign_80.png', TEX_OUT / 'srgb_spa_pit_sign_80.png', 1024)
 
-    # 2. Extract 2K temperate tree & prop kit textures
-    extract_glb_images(RES / 'trees/blender_3d_trees/trees_temperate_silverstone.glb', {
-        'srgb_silverstone_photo_foliage_2k.png': ('srgb_spa_veg_foliage_2k.png', 2048),
-        'srgb_silverstone_photo_bark_2k.png': ('srgb_spa_veg_bark_2k.png', 2048),
-        'linear_silverstone_photo_bark_n_2k.png': ('linear_spa_veg_bark_n_2k.png', 2048),
+    # 2. Extract 2K Monza lush 3D temperate tree & prop kit textures
+    extract_glb_images(RES / 'trees/blender_3d_trees/trees_temperate_monza.glb', {
+        'srgb_monza_nature_foliage_2k.png': ('srgb_spa_veg_foliage_2k.png', 2048),
+        'srgb_monza_bark_2k.png': ('srgb_spa_veg_bark_2k.png', 2048),
+        'linear_monza_bark_n_2k.png': ('linear_spa_veg_bark_n_2k.png', 2048),
     })
     calibrate_forest_foliage(TEX_OUT / 'srgb_spa_veg_foliage_2k.png')
     extract_glb_images(RES / 'props/trackside_furniture.glb', {

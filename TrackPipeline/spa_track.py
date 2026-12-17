@@ -254,6 +254,33 @@ class Track:
         for arr, capside in ((self.kerb_left, cap_l), (self.kerb_right, cap_r)):
             arr &= (capside - SIDEWALK - 0.3 - self.width / 2.0) > KERB_W + 0.35
 
+        # Circular morphological gap-closing (<= 35 m) & micro-stub pruning (< 20 m) for continuous RR3 kerbs
+        def _clean_kerb_mask(arr, capside):
+            n_m = len(arr)
+            # First drop isolated micro-stubs (< 20 m)
+            for a, b in self.runs(arr):
+                if (b - a + 1) < 20:
+                    arr[a:b + 1] = False
+            # Close circular gaps <= 35 m across same-side kerb runs
+            runs = self.runs(arr)
+            if len(runs) >= 2:
+                for k_r in range(len(runs)):
+                    _, b1 = runs[k_r]
+                    a2, _ = runs[(k_r + 1) % len(runs)]
+                    gap = (a2 - b1 - 1) if (k_r + 1 < len(runs)) else (n_m - b1 - 1 + a2)
+                    if 0 < gap <= 35:
+                        idx_g = np.arange(b1 + 1, b1 + 1 + gap) % n_m
+                        arr[idx_g] = True
+            # Re-enforce corridor cap and re-prune any remaining stub < 20 m
+            arr &= (capside - SIDEWALK - 0.3 - self.width / 2.0) > KERB_W + 0.35
+            for a, b in self.runs(arr):
+                if (b - a + 1) < 20:
+                    arr[a:b + 1] = False
+            return arr
+
+        self.kerb_left = _clean_kerb_mask(self.kerb_left, cap_l)
+        self.kerb_right = _clean_kerb_mask(self.kerb_right, cap_r)
+
         # --- Spa runoff, gravel pockets & barrier offsets ---
         gap_l = np.full(self.n, 3.8, float)
         gap_r = np.full(self.n, 3.8, float)

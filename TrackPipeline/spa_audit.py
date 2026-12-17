@@ -360,6 +360,21 @@ def main():
     kerb_rel = kerb_v[:, 1] - asph_v[a_idx, 1]
     print(f'[AUDIT] Kerb height vs nearest asphalt: min={kerb_rel.min()*1000:.1f} mm, p95={np.percentile(kerb_rel,95)*1000:.1f} mm, max={kerb_rel.max()*1000:.1f} mm')
 
+    # 3b. Kerb Continuity Check (zero short gaps < 35 m, zero micro-stubs < 20 m)
+    tr_k = Track(DEM())
+    kerb_gaps = 0
+    kerb_stubs = 0
+    for kname, kmask in (('L', tr_k.kerb_left), ('R', tr_k.kerb_right)):
+        kruns = tr_k.runs(kmask)
+        kerb_stubs += sum(1 for a, b in kruns if (b - a + 1) < 20)
+        if len(kruns) >= 2:
+            for ki in range(len(kruns)):
+                _, b1 = kruns[ki]
+                a2, _ = kruns[(ki + 1) % len(kruns)]
+                gap = (a2 - b1 - 1) if (ki + 1 < len(kruns)) else (tr_k.n - b1 - 1 + a2)
+                if 0 < gap < 35:
+                    kerb_gaps += 1
+    print(f'[AUDIT] Kerb Continuity: short_gaps(<35m)={kerb_gaps}, micro_stubs(<20m)={kerb_stubs}')
     min_headroom = 999.0
     overhead_hits = 0
     for x, y, z in zip(sx, sy, sz):
@@ -395,6 +410,8 @@ def main():
         tyres_ok == 80
         and road_hits == len(samples)
         and bar_cross == 0
+        and kerb_gaps == 0
+        and kerb_stubs == 0
         and min_headroom >= 6.0
         and u_bad == 0
         and v_bad == 0

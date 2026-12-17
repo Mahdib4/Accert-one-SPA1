@@ -41,18 +41,18 @@ Material:
     - _AlphaToMask: 1
     - _BackFaceNormalFlip: 0
     - _BumpScale: 0
-    - _CanopyFill: 0.88
+    - _CanopyFill: 0.92
     - _Cull: 0
-    - _Cutoff: 0.42
+    - _Cutoff: 0.45
     - _Metallic: 0
     - _Smoothness: 0
     - _Surface: 0
-    - _Translucency: 0.42
-    - _UpBlend: 0.48
+    - _Translucency: 0.52
+    - _UpBlend: 0.4
     - _VertexColorTint: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseColor: {r: 0.98, g: 1.04, b: 0.94, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

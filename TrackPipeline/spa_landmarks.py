@@ -13,6 +13,8 @@ from pathlib import Path
 
 import numpy as np
 from shapely.geometry import LineString, MultiPolygon, Polygon
+from shapely.geometry.polygon import orient
+from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import spa_pit as pit  # noqa: E402
@@ -49,7 +51,7 @@ def _extrude_poly(bucket, mat_wall, mat_roof, poly, y_bot_fn, y_top_fn,
     for g in geoms:
         if g.area < 4.0:
             continue
-        g = g.simplify(0.5, preserve_topology=True)
+        g = orient(g.simplify(0.5, preserve_topology=True), sign=1.0)
         if g.is_empty or g.area < 4.0:
             continue
         coords = list(g.exterior.coords)[:-1]
@@ -70,9 +72,6 @@ def _extrude_poly(bucket, mat_wall, mat_roof, poly, y_bot_fn, y_top_fn,
             if L < 0.2:
                 continue
             n = np.array([dz / L, 0.0, -dx / L])
-            mid = np.array([(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5])
-            if np.dot(n[[0, 2]], mid - c) < 0:
-                n = -n
             base = len(pos)
             pos.extend([[a[0], yb[k], a[1]], [b[0], yb[(k + 1) % len(pts)], b[1]],
                         [b[0], yt[(k + 1) % len(pts)], b[1]], [a[0], yt[k], a[1]]])
@@ -90,8 +89,11 @@ def _extrude_poly(bucket, mat_wall, mat_roof, poly, y_bot_fn, y_top_fn,
 
 
 def _add_upright_quad(bucket, mat, p_left, p_right, height, nrm, u0, u1, v_bot, v_top, col_bot=None, col_top=None):
+    p_left = np.asarray(p_left, float)
+    p_right = np.asarray(p_right, float)
+    nrm = np.asarray(nrm, float)
     v_right = np.array([-nrm[2], 0.0, nrm[0]])
-    if np.dot(np.asarray(p_right) - np.asarray(p_left), v_right) < 0:
+    if np.dot(p_right - p_left, v_right) < 0:
         p_left, p_right = p_right, p_left
     q = [p_left, p_right, p_right + [0.0, height, 0.0], p_left + [0.0, height, 0.0]]
     col = None
@@ -147,13 +149,25 @@ def _extract_intervals(geom):
 
 
 def _build_grandstands(city, track, bucket):
-    """Build all Spa terraced grandstands with 10..14 tiers, 2 crowd rows/tier, canopies & sponsor fascias."""
+    """Build all Spa terraced grandstands in precast concrete with tier risers, parapets, rails, 3D canopies & sightlines."""
     safe_cut = city.carve.buffer(2.6).union(pit.footprint_polygon(track, 1.5)).buffer(0)
     rng = np.random.default_rng(1955)
     built = 0
     banner_i = 0
+    gs_polys = []
+    sight_polys = []
 
-    for wid, label, max_h in GRANDSTAND_WAYS:
+    known_ids = {wid for wid, _, _ in GRANDSTAND_WAYS}
+    gs_specs = list(GRANDSTAND_WAYS)
+    from spa_city import SKIP_LANDMARK_WAYS
+    for wid, w in city.ways.items():
+        if wid in known_ids or wid in SKIP_LANDMARK_WAYS:
+            continue
+        t = w.get('tags', {})
+        if t.get('building') == 'grandstand' or t.get('leisure') == 'bleachers' or t.get('grandstand') == 'yes':
+            gs_specs.append((wid, t.get('name', f'Tribune_{wid}'), 14.5))
+
+    for wid, label, max_h in gs_specs:
         w = city.ways.get(wid)
         if not w:
             continue
@@ -202,6 +216,14 @@ def _build_grandstands(city, track, bucket):
                 u0, u1 = float(u_vals.min()), float(u_vals.max())
                 v0, v1 = float(v_vals.min()), float(v_vals.max())
 
+            gs_polys.append(g)
+            sight_polys.append(Polygon([
+                along2 * (u0 - 3.0) + back2 * (v0 - 32.0),
+                along2 * (u1 + 3.0) + back2 * (v0 - 32.0),
+                along2 * (u1 + 3.0) + back2 * (v0 + 2.0),
+                along2 * (u0 - 3.0) + back2 * (v0 + 2.0),
+            ]))
+
             span_u = max(4.0, u1 - u0)
             span_v = max(6.0, v1 - v0)
 
@@ -217,19 +239,21 @@ def _build_grandstands(city, track, bucket):
                 frac = np.clip((vv - dm) / ds, 0.0, 1.0)
                 return yf + frac * bh
 
+            # Solid Architectural Precast Concrete Podium Body (replaces office-window sheet walls)
             _extrude_poly(
-                bucket, 'Spa_FacadeModern', None, g,
+                bucket, 'Spa_Concrete', None, g,
                 lambda x, z, yb=y_bot: np.full_like(np.asarray(x, float), yb),
-                top_bowl_y, uv_tile_u=22.0, uv_tile_v=14.0,
+                top_bowl_y, uv_tile_u=10.0, uv_tile_v=8.0,
                 col_bot=[0.74, 0.74, 0.76, 1.0], col_top=[0.96, 0.96, 0.98, 1.0],
             )
 
-            # Stepped Seating Tiers + 2 Staggered Audience Sub-Rows per Tier
+            # Stepped Seating Treads + Solid Vertical Concrete Tier Risers + 3 Staggered Audience Sub-Rows
             n_tiers = max(6, min(14, int(round(span_v / 1.65))))
             td = span_v / n_tiers
             trise = bowl_h / n_tiers
             nrm_crowd = np.array([to_tr[0], 0.18, to_tr[1]])
             nrm_crowd /= np.linalg.norm(nrm_crowd)
+            nrm_front = np.array([to_tr[0], 0.0, to_tr[1]])
 
             for t in range(n_tiers):
                 va = v0 + t * td
@@ -246,6 +270,23 @@ def _build_grandstands(city, track, bucket):
                 if not tier_g.is_empty and tier_g.area >= 2.0:
                     polygon_flat(bucket, 'Spa_GrandstandSeats', tier_g,
                                  lambda x, z, yt=y_tread: np.full_like(np.asarray(x, float), yt), 4.5)
+
+                # Vertical concrete riser closing the vertical step under every tier (0 gaps / zero void!)
+                scan_riser = LineString([along2 * (u0 - 1.5) + back2 * va, along2 * (u1 + 1.5) + back2 * va]).intersection(g)
+                y_riser_bot = y_front - 0.15 if t == 0 else (y_front + (t - 0.5) * trise - 0.08)
+                h_riser = max(0.35, y_tread - y_riser_bot + 0.04)
+                for r_coords in _extract_intervals(scan_riser):
+                    pa_r, pb_r = np.array(r_coords[0]), np.array(r_coords[-1])
+                    L_r = float(np.linalg.norm(pb_r - pa_r))
+                    if L_r < 0.8:
+                        continue
+                    _add_upright_quad(
+                        bucket, 'Spa_Concrete',
+                        np.array([pa_r[0], y_riser_bot, pa_r[1]]),
+                        np.array([pb_r[0], y_riser_bot, pb_r[1]]),
+                        h_riser, nrm_front, 0.0, L_r / 8.0, 1.0, 0.0,
+                        col_bot=[0.80, 0.80, 0.82, 1.0], col_top=[0.96, 0.96, 0.98, 1.0],
+                    )
 
                 sub_rows = ((va + 0.28 * td, -0.04, 0.0), (va + 0.56 * td, 0.18, 0.04), (va + 0.84 * td, 0.40, 0.07))
                 for sub_v, sub_dy, sub_dark in sub_rows:
@@ -281,24 +322,45 @@ def _build_grandstands(city, track, bucket):
                             )
                             cur += blk_len + (0.28 if rng.random() < 0.22 else 0.05)
 
-            # Front Balcony Sponsor Banners facing track (100% upright & U-readable)
-            scan_f = LineString([along2 * (u0 - 1.0) + back2 * (v0 + 0.55), along2 * (u1 + 1.0) + back2 * (v0 + 0.55)]).intersection(g)
+            # Front Precast Safety Parapet + Belgian Red Trim + Dark Steel Handrail + Rear Wind-Wall
+            scan_f = LineString([along2 * (u0 - 1.0) + back2 * (v0 + 0.50), along2 * (u1 + 1.0) + back2 * (v0 + 0.50)]).intersection(g)
             for seg_coords in _extract_intervals(scan_f):
                 p_a = np.array(seg_coords[0])
                 p_b = np.array(seg_coords[-1])
                 L_seg = float(np.linalg.norm(p_b - p_a))
-                if L_seg < 4.0:
+                if L_seg < 3.0:
                     continue
                 dir_u = (p_b - p_a) / L_seg
+                # Solid concrete front parapet + red accent band + steel safety rail
+                _add_upright_quad(
+                    bucket, 'Spa_Concrete',
+                    np.array([p_a[0] + to_tr[0] * 0.15, y_front - 0.10, p_a[1] + to_tr[1] * 0.15]),
+                    np.array([p_b[0] + to_tr[0] * 0.15, y_front - 0.10, p_b[1] + to_tr[1] * 0.15]),
+                    1.05, nrm_front, 0.0, L_seg / 8.0, 1.0, 0.0,
+                )
+                _add_upright_quad(
+                    bucket, 'Spa_LmRedAccent',
+                    np.array([p_a[0] + to_tr[0] * 0.18, y_front + 0.78, p_a[1] + to_tr[1] * 0.18]),
+                    np.array([p_b[0] + to_tr[0] * 0.18, y_front + 0.78, p_b[1] + to_tr[1] * 0.18]),
+                    0.18, nrm_front, 0.0, 1.0, 1.0, 0.0,
+                )
+                _beam(bucket, 'Spa_LmDarkSteel',
+                      np.array([p_a[0] + to_tr[0] * 0.12, y_front + 1.12, p_a[1] + to_tr[1] * 0.12]),
+                      np.array([p_b[0] + to_tr[0] * 0.12, y_front + 1.12, p_b[1] + to_tr[1] * 0.12]),
+                      0.10, 0.10)
+                for p_s in np.arange(0.0, L_seg + 0.01, max(4.0, L_seg / max(2, int(round(L_seg / 6.0))))):
+                    ps = p_a + dir_u * min(p_s, L_seg) + to_tr * 0.12
+                    _beam(bucket, 'Spa_LmDarkSteel', [ps[0], y_front + 0.90, ps[1]], [ps[0], y_front + 1.16, ps[1]], 0.09, 0.09)
+
                 cur = 0.5
                 while cur + 5.5 <= L_seg:
                     w_b = min(6.0, L_seg - cur)
                     if w_b < 4.0:
                         break
-                    pa = np.array([p_a[0] + dir_u[0] * cur + to_tr[0] * 0.65, y_front - 0.95,
-                                   p_a[1] + dir_u[1] * cur + to_tr[1] * 0.65])
-                    pb = np.array([p_a[0] + dir_u[0] * (cur + w_b) + to_tr[0] * 0.65, y_front - 0.95,
-                                   p_a[1] + dir_u[1] * (cur + w_b) + to_tr[1] * 0.65])
+                    pa = np.array([p_a[0] + dir_u[0] * cur + to_tr[0] * 0.22, y_front - 0.95,
+                                   p_a[1] + dir_u[1] * cur + to_tr[1] * 0.22])
+                    pb = np.array([p_a[0] + dir_u[0] * (cur + w_b) + to_tr[0] * 0.22, y_front - 0.95,
+                                   p_a[1] + dir_u[1] * (cur + w_b) + to_tr[1] * 0.22])
                     r_ban = banner_i % 8
                     _add_upright_quad(bucket, 'Spa_Banner', pa, pb, 0.85,
                                       np.array([to_tr[0], 0.0, to_tr[1]]),
@@ -306,7 +368,27 @@ def _build_grandstands(city, track, bucket):
                     banner_i += 1
                     cur += w_b + 0.3
 
-            # Cantilevered Canopy Roof (Raidillon 2022 uses warm Timber soffit + Dark Steel arches!)
+            # Rear Concrete Wind-Wall + Top Steel Coping (eliminates open back drops behind upper rows)
+            scan_b = LineString([along2 * (u0 - 1.0) + back2 * (v1 - 0.55), along2 * (u1 + 1.0) + back2 * (v1 - 0.55)]).intersection(g)
+            nrm_back = np.array([back2[0], 0.0, back2[1]])
+            for seg_coords in _extract_intervals(scan_b):
+                p_a, p_b = np.array(seg_coords[0]), np.array(seg_coords[-1])
+                L_b = float(np.linalg.norm(p_b - p_a))
+                if L_b < 2.0:
+                    continue
+                yb_w = y_front + bowl_h - 0.35
+                _add_upright_quad(bucket, 'Spa_Concrete', [p_a[0], yb_w, p_a[1]], [p_b[0], yb_w, p_b[1]],
+                                  2.55, nrm_front, 0.0, L_b / 8.0, 1.0, 0.0)
+                _add_upright_quad(bucket, 'Spa_Concrete',
+                                  [p_a[0] + back2[0] * 0.22, yb_w, p_a[1] + back2[1] * 0.22],
+                                  [p_b[0] + back2[0] * 0.22, yb_w, p_b[1] + back2[1] * 0.22],
+                                  2.55, nrm_back, 0.0, L_b / 8.0, 1.0, 0.0)
+                _beam(bucket, 'Spa_LmDarkSteel',
+                      [p_a[0] + back2[0] * 0.11, yb_w + 2.55, p_a[1] + back2[1] * 0.11],
+                      [p_b[0] + back2[0] * 0.11, yb_w + 2.55, p_b[1] + back2[1] * 0.11],
+                      0.26, 0.16)
+
+            # 3D Extruded Cantilevered Canopy Roof (Raidillon 2022 uses warm Timber soffit + Dark Steel trusses!)
             def roof_y(x, z, dm=v0, ds=span_v, yf=y_front, bh=bowl_h):
                 vv = np.asarray(x, float) * back2[0] + np.asarray(z, float) * back2[1]
                 frac = np.clip((vv - dm) / ds, 0.0, 1.0)
@@ -316,7 +398,13 @@ def _build_grandstands(city, track, bucket):
             canopy_mat = 'Spa_Timber' if label == 'Raidillon 2022' else 'Spa_CanopyDark'
             canopy_poly = g.buffer(2.2, join_style=2).difference(safe_cut).buffer(0)
             if not canopy_poly.is_empty:
-                polygon_flat(bucket, canopy_mat, canopy_poly, roof_y, 12.0)
+                _extrude_poly(
+                    bucket, canopy_mat, canopy_mat, canopy_poly,
+                    lambda x, z, fn=roof_y: fn(x, z) - 0.48,
+                    roof_y, uv_tile_u=14.0, uv_tile_v=8.0, roof_tile=12.0,
+                )
+                polygon_flat(bucket, canopy_mat, canopy_poly,
+                             lambda x, z, fn=roof_y: fn(x, z) - 0.48, 12.0)
 
             n_ribs = max(3, int(round(span_u / 14.0)) + 1)
             for ir in range(n_ribs):
@@ -335,12 +423,15 @@ def _build_grandstands(city, track, bucket):
                 p_col_bot = np.array([q_rear[0], yb_r, q_rear[1]])
                 p_col_top = np.array([q_rear[0], yt_r + 0.25, q_rear[1]])
                 p_front_tip = np.array([q_front[0], yt_f - 0.15, q_front[1]])
-                _beam(bucket, 'Spa_LmDarkSteel', p_col_bot, p_col_top, 0.72, 0.72)
+                _beam(bucket, 'Spa_P2StandFrame', p_col_bot, p_col_top, 0.72, 0.72)
                 p_brace_mid = 0.68 * p_col_bot + 0.32 * p_col_top + np.array([back2[0] * 1.2, 0.0, back2[1] * 1.2])
                 _beam(bucket, 'Spa_LmDarkSteel', p_brace_mid, 0.55 * p_col_top + 0.45 * p_front_tip - [0, 0.35, 0], 0.42, 0.42)
                 _beam(bucket, 'Spa_LmDarkSteel', p_col_top - [0, 0.2, 0], p_front_tip, 0.48, 0.75)
 
             built += 1
+
+    city.grandstand_union = unary_union(gs_polys).buffer(0) if gs_polys else Polygon()
+    city.sightline_union = unary_union(sight_polys).buffer(0) if sight_polys else Polygon()
     return built
 
 
@@ -404,6 +495,17 @@ def _build_f1_pit_complex_and_paddock(city, track, bucket, boxes=None):
                    [[0, -1, 0]] * 4, [(0, 0), (2, 0), (2, 1), (0, 1)], [(0, 1, 2), (0, 2, 3)])
         _add_upright_quad(bucket, 'Spa_BldGlass', B2, A2, h2, inw, 0.0, 2.2, 1.0, 0.0)
 
+        # Level 2 & 3 Paddock Club Balcony Handrails + Vertical Glazing Mullions + Pit-Lane Air-Hose Gantries
+        for h_rail in (h1 + 1.05, h1 + 4.35):
+            _beam(bucket, 'Spa_LmDarkSteel', A2 + inw * 0.14 + [0, h_rail - h1, 0], B2 + inw * 0.14 + [0, h_rail - h1, 0], 0.08, 0.08)
+        for fr_m in np.linspace(0.12, 0.88, 5):
+            pm_f = A2 * (1.0 - fr_m) + B2 * fr_m + inw * 0.06
+            _beam(bucket, 'Spa_LmWhiteSteel', pm_f, pm_f + [0, h2, 0], 0.14, 0.14)
+        for fr_g in (0.25, 0.75):
+            pg_a = A * (1.0 - fr_g) + B * fr_g + [0, h1 - 0.35, 0]
+            _beam(bucket, 'Spa_LmDarkSteel', pg_a, pg_a + inw * 2.45, 0.10, 0.10)
+            box(bucket, 'Spa_LmRedAccent', pg_a + inw * 2.45 - [0, 0.12, 0], (0.20, 0.24, 0.20), yaw=yaw, faces='all')
+
         # Cantilevered Red-Trimmed Roof Wing + Rooftop Spectators + Sponsor Fascia
         R_f1 = A2 + inw * 1.8 + [0, h2, 0]
         R_f2 = B2 + inw * 1.8 + [0, h2, 0]
@@ -417,12 +519,17 @@ def _build_f1_pit_complex_and_paddock(city, track, bucket, boxes=None):
         _add_upright_quad(bucket, 'Spa_Banner', R_f2 + [0, 0.05, 0], R_f1 + [0, 0.05, 0], 1.05, inw,
                           0.0, 1.0, (rb + 1) / 8.0, rb / 8.0)
 
-        # Race Control Glazed Bridge Tower over Start/Finish module (m_k == 7..8)
+        # Race Control Glazed Bridge Tower over Start/Finish module (m_k == 7) + Structural Ribs & Telemetry Masts
         if m_k == 7:
             c_rc = 0.5 * (A2 + B2) + outw * 8.0 + [0, h2, 0]
             box(bucket, 'Spa_FacadeModern', c_rc - [0, 0.5, 0], (16.0, 9.5, 14.0), yaw=yaw, faces='all')
             box(bucket, 'Spa_BldGlass', c_rc + [0, 4.0, 0], (15.2, 4.2, 13.4), yaw=yaw, faces='all')
+            box(bucket, 'Spa_LmWhiteSteel', c_rc + [0, 3.6, 0], (16.6, 0.35, 14.8), yaw=yaw, faces='all')
             box(bucket, 'Spa_LmRedAccent', c_rc + [0, 8.2, 0], (16.4, 0.65, 14.4), yaw=yaw, faces='all')
+            box(bucket, 'Spa_Concrete', c_rc + [0, 8.85, 0], (16.6, 0.55, 14.6), yaw=yaw, faces='all')
+            for s_ant in (-4.8, 4.8):
+                pa_m = c_rc + fwd3 * s_ant + [0, 9.4, 0]
+                _beam(bucket, 'Spa_LmDarkSteel', pa_m, pa_m + [0, 5.2, 0], 0.14, 0.14)
 
     # F1 Paddock Team Transporters & Hospitality Motorhomes inside Paddock Plaza
     rng_t = np.random.default_rng(771)

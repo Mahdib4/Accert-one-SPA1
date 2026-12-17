@@ -14,6 +14,7 @@ import shapely
 from scipy.spatial import cKDTree
 from shapely import STRtree
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box as sbox
+from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -112,6 +113,10 @@ class City:
         self.forest_union = Polygon()
         self.building_union = Polygon()
         self.building_polys = []
+        self.paddock_plaza = Polygon()
+        self.road_union = Polygon()
+        self.grandstand_union = Polygon()
+        self.sightline_union = Polygon()
 
         # Lock continuous exterior barrier/pit/shoulder heights so terrain meets EVERY barrier at 0.00 m gap
         ex_pts = []
@@ -279,10 +284,30 @@ class City:
         plaza = Polygon()
         if paddock_polys:
             plaza = unary_union(paddock_polys).difference(self.carve.buffer(0.8)).intersection(self.scene).buffer(0)
+        self.paddock_plaza = plaza
+
+        # Belgian country roads & paddock access asphalt (computed BEFORE land_carved so grass & plaza never z-fight)
+        roads = []
+        for w in self.ways.values():
+            t = w.get('tags', {})
+            if t.get('highway') in ('secondary', 'tertiary', 'unclassified', 'service') and t.get('tunnel') != 'yes':
+                c = self.way_coords(w)
+                if len(c) >= 2:
+                    ls = LineString(c)
+                    if ls.intersects(self.scene):
+                        roads.append(ls.buffer(2.8))
+        rd_u = Polygon()
+        if roads:
+            rd_u = unary_union(roads).difference(self.carve.buffer(1.2)).intersection(self.scene).buffer(0)
+            if not plaza.is_empty and not rd_u.is_empty:
+                rd_u = rd_u.difference(plaza.buffer(0.4)).buffer(0)
+        self.road_union = rd_u
 
         land_carved = self.land.difference(self.carve)
         if not plaza.is_empty:
             land_carved = land_carved.difference(plaza.buffer(-0.25))
+        if not self.water.is_empty:
+            land_carved = land_carved.difference(self.water.buffer(-0.35))
         land_carved = land_carved.buffer(0)
         if not land_carved.is_empty:
             step_tile = 260.0
@@ -310,25 +335,13 @@ class City:
 
         if not plaza.is_empty:
             _polygon_terrain_grid(bucket, 'Spa_Concrete', plaza,
-                                  lambda x, z: self.terrain_height(x, z) + 0.03,
+                                  lambda x, z: self.terrain_height(x, z) + 0.04,
                                   self.terrain_normal, None, 6.0, grid_step=14.0)
 
-        # Belgian country roads & paddock access asphalt (highway=secondary/tertiary/service/unclassified)
-        roads = []
-        for w in self.ways.values():
-            t = w.get('tags', {})
-            if t.get('highway') in ('secondary', 'tertiary', 'unclassified', 'service') and t.get('tunnel') != 'yes':
-                c = self.way_coords(w)
-                if len(c) >= 2:
-                    ls = LineString(c)
-                    if ls.intersects(self.scene):
-                        roads.append(ls.buffer(2.8))
-        if roads:
-            rd_u = unary_union(roads).difference(self.carve.buffer(1.2)).intersection(self.scene).buffer(0)
-            if not rd_u.is_empty:
-                _polygon_terrain_grid(bucket, 'Spa_StreetAsphalt', rd_u,
-                                      lambda x, z: self.terrain_height(x, z) + 0.10,
-                                      self.terrain_normal, None, 6.0, grid_step=14.0)
+        if not rd_u.is_empty:
+            _polygon_terrain_grid(bucket, 'Spa_StreetAsphalt', rd_u,
+                                  lambda x, z: self.terrain_height(x, z) + 0.22,
+                                  self.terrain_normal, None, 6.0, grid_step=12.0)
 
         self.stats['forest_m2'] = round(float(self.forest_union.area), 1)
         self.stats['water_m2'] = round(float(self.water.area), 1)
@@ -464,6 +477,7 @@ class City:
             c_bot = np.array([tone * 0.76, tone * 0.76, tone * 0.76, 1.0])
             c_top = np.array([tone, tone, tone, 1.0])
 
+            p = orient(p, sign=1.0)
             coords = list(p.exterior.coords)[:-1]
             pts = np.array(coords)
             u_acc = 0.0
@@ -476,9 +490,6 @@ class City:
                 if L < 0.2:
                     continue
                 nrm = np.array([dz / L, 0.0, -dx / L])
-                mid = np.array([(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5])
-                if np.dot(nrm[[0, 2]], mid - np.array([c.x, c.y])) < 0:
-                    nrm = -nrm
                 base = len(w_pos)
                 w_pos.extend([[a[0], y_bot, a[1]], [b[0], y_bot, b[1]], [b[0], y_top, b[1]], [a[0], y_top, a[1]]])
                 w_nrm.extend([nrm] * 4)
@@ -492,19 +503,49 @@ class City:
             if w_pos:
                 bucket.add(wall_mat, w_pos, w_nrm, w_uv, w_idx, center=np.array([c.x, y_top, c.y]), col=np.array(w_col))
 
-            # Authentic pitched Belgian slate roof on chalets/houses; industrial membrane + HVAC on large halls
+            # Authentic pitched Belgian slate roof on chalets/houses; parapet lip + rooftop HVAC on commercial/paddock halls
             if is_village_house and p.area > 30.0:
                 self._add_pitched_slate_roof(bucket, p, y_top, ridge_h=min(3.4, max(1.8, math.sqrt(p.area) * 0.16)))
             else:
                 polygon_flat(bucket, 'Spa_RoofMembrane', p, lambda x, z, yt=y_top: np.full_like(x, yt), 12.0)
-                if is_near and p.area >= 140.0:
-                    inset = p.buffer(-2.4)
-                    if not inset.is_empty and inset.area > 16.0:
-                        ic = inset.centroid
-                        if inset.contains(ic):
-                            hw_b = min(6.0, max(2.0, math.sqrt(inset.area) * 0.24))
-                            box(bucket, 'Spa_LmWhiteSteel', (ic.x, y_top, ic.y), (hw_b, 1.65, hw_b * 0.8),
-                                yaw=rnd('ry', bid) * math.pi, faces='no_bottom')
+                if d_tr < 750.0 and p.area >= 100.0:
+                    par_in = p.buffer(-0.38)
+                    par_ring = p.difference(par_in) if not par_in.is_empty else None
+                    if par_ring is not None and not par_ring.is_empty:
+                        par_geoms = list(par_ring.geoms) if isinstance(par_ring, MultiPolygon) else [par_ring]
+                        for pg in par_geoms:
+                            if pg.is_empty or pg.area < 0.5:
+                                continue
+                            polygon_flat(bucket, 'Spa_Concrete', pg, lambda x, z, yt=y_top + 0.55: np.full_like(x, yt), 6.0)
+                    for k_seg in range(len(pts)):
+                        a, b = pts[k_seg], pts[(k_seg + 1) % len(pts)]
+                        dx, dz = b[0] - a[0], b[1] - a[1]
+                        L_s = math.hypot(dx, dz)
+                        if L_s < 0.4:
+                            continue
+                        nrm_s = np.array([dz / L_s, 0.0, -dx / L_s])
+                        bucket.add('Spa_Concrete',
+                                   [[a[0], y_top - 0.04, a[1]], [b[0], y_top - 0.04, b[1]],
+                                    [b[0], y_top + 0.55, b[1]], [a[0], y_top + 0.55, a[1]]],
+                                   [nrm_s] * 4, [(0, 1), (L_s / 6.0, 1), (L_s / 6.0, 0), (0, 0)],
+                                   [(0, 1, 2), (0, 2, 3)], center=np.array([c.x, y_top, c.y]))
+                    inset = p.buffer(-2.2)
+                    if not inset.is_empty and inset.area > 12.0:
+                        minx, minz, maxx, maxz = inset.bounds
+                        n_units = 1 if p.area < 360.0 else (2 if p.area < 900.0 else 3)
+                        placed_u = 0
+                        for ux in np.linspace(minx + 1.8, maxx - 1.8, 4):
+                            for uz in np.linspace(minz + 1.8, maxz - 1.8, 4):
+                                if placed_u >= n_units:
+                                    break
+                                if inset.contains(Point(ux, uz).buffer(1.4)):
+                                    hw_b = min(4.2, max(1.6, math.sqrt(inset.area) * 0.14))
+                                    yaw_u = rnd('ry', bid, placed_u) * math.pi
+                                    box(bucket, 'Spa_RoofMembrane', (ux, y_top, uz), (hw_b, 1.35, hw_b * 0.78),
+                                        yaw=yaw_u, faces='no_bottom')
+                                    box(bucket, 'Spa_LmDarkSteel', (ux, y_top + 1.35, uz), (hw_b * 0.82, 0.28, hw_b * 0.62),
+                                        yaw=yaw_u, faces='no_bottom')
+                                    placed_u += 1
 
             kept_polys.append(p)
             count += 1

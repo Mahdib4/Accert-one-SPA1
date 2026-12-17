@@ -5,6 +5,6 @@ stationary, box-in, queue-in, box-out vs queued, queued vs boxed), curve radii m
 m (box-out / box-in), estimated loss s vs target.
 
 SpaCircuit         OK   inv ok | fresh ok | sweeps ok | ribbons ok
-                        12 boxes pitch 20.0, queue none, cross max 0.3 %, gaps 1.80 / 2.16 / 0.94 / 0.32 / 0.89, radii 9.8 / 17.0, driven 1.24 / 2.08, loss 23.0 vs 24.5, stored-vs-fresh ground 0.000 m
+                        12 boxes pitch 20.0, queue none, cross max 0.3 %, gaps 1.80 / 2.16 / 0.94 / 0.32 / 0.89, radii 9.8 / 17.0, driven 1.24 / 2.08, loss 23.0 vs 24.5, stored-vs-fresh ground 0.027 m
 
 1 of 1 JSONs pass every check

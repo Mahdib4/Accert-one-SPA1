@@ -163,7 +163,7 @@ def build(track, bucket, dem, city=None, boxes=None):
     grid_surface(bucket, 'Spa_Asphalt', pts, np.repeat(N[:, None, :], ROAD_COLS, 1),
                  np.linspace(0, 1, ROAD_COLS), v_road, chunk=120)
 
-    # --- 2. Belgian Red-Yellow Kerbs (14 mm beveled) ---
+    # --- 2. Belgian Red-Yellow Kerbs (38 mm beveled + smooth end tapers) ---
     _dl = np.roll(track.left, -1, 0) - np.roll(track.left, 1, 0)
     _k_mesh = -np.sum(_dl * track.fwd, axis=1) / (2.0 * STEP)
     _k_in = {s: maximum_filter1d(np.maximum(np.maximum(s * _k_mesh, s * track.kappa), 0.0), size=5, mode='wrap')
@@ -183,21 +183,42 @@ def build(track, bucket, dem, city=None, boxes=None):
         for a, b in track.runs(kw[side] > 0.01):
             kk = track.adaptive(np.arange(a, b + 2), max_step=2.0, ang=2.0, extra=(kw[side],), dwidth=0.1)
             idx = kk % n
-            prof = [(0.0, 0.0), (0.35, 0.014), (0.65, 0.014), (1.0, 0.0)]
+            prof = [(0.0, 0.0), (0.14, 0.036), (0.68, 0.038), (0.86, 0.018), (1.0, 0.0)]
             rws = np.zeros((len(idx), len(prof), 3))
             base_dy = np.where(k_inner[side][idx] < track.width[idx] / 2.0 - 0.01, 0.002, 0.0)
+            k_pos = np.arange(len(idx), dtype=float)
+            end_taper = np.minimum(1.0, np.minimum(k_pos + 0.5, (len(idx) - 0.5) - k_pos) / 6.0)
+            height_scale = np.clip(kw[side][idx] / KERB_W, 0, 1) * end_taper
             for j, (fr, dy) in enumerate(prof):
                 off = side * (k_inner[side][idx] + kw[side][idx] * fr)
                 rws[:, j, 0] = track.xz[idx, 0] + track.left[idx, 0] * off
                 rws[:, j, 2] = track.xz[idx, 1] + track.left[idx, 1] * off
-                rws[:, j, 1] = (track.y[idx] - off * np.sin(track.bank[idx]) +
-                                base_dy + dy * np.clip(kw[side][idx] / KERB_W, 0, 1))
+                rws[:, j, 1] = track.y[idx] - off * np.sin(track.bank[idx]) + base_dy + dy * height_scale
             nn = surface_normals(track, idx)
             grid_surface(bucket, 'Spa_Kerb', rws, np.repeat(nn[:, None, :], len(prof), 1),
-                         np.array([0.0, 0.26, 0.74, 1.0]), kk * STEP / 2.0, chunk=80)
+                         np.array([0.0, 0.16, 0.66, 0.86, 1.0]), kk * STEP / 2.0, chunk=80)
     stats['kerb_m'] = float((kw[1] > 0.01).sum() + (kw[-1] > 0.01).sum()) * STEP
 
-    # --- 3. Runoff Aprons, Red/Yellow Anti-Cut Chevrons & Raked Gravel Beds ---
+    # --- 3. RR3 Partitioned Runoff Aprons (Spa_RunOff) vs Sunlit Ardennes Grass Verges (Spa_Grass) ---
+    s_arr = track.s
+    paved_both = (
+        (s_arr <= 420.0) | (s_arr >= 6560.0) |          # Pit Straight, La Source & Bus Stop
+        ((s_arr >= 880.0) & (s_arr <= 1250.0)) |         # Eau Rouge & Raidillon
+        ((s_arr >= 2220.0) & (s_arr <= 2580.0)) |        # Les Combes & Malmedy
+        ((s_arr >= 2780.0) & (s_arr <= 3080.0)) |        # Bruxelles / Rivage
+        ((s_arr >= 4350.0) & (s_arr <= 4660.0))          # Fagnes / Campus
+    )
+    paved_L = paved_both | (maximum_filter1d(track.gravel_left.astype(float), size=17, mode='wrap') > 0.5)
+    paved_R = (
+        paved_both
+        | ((s_arr >= 3180.0) & (s_arr <= 3380.0))        # Speaker's Corner outside
+        | ((s_arr >= 3600.0) & (s_arr <= 4060.0))        # Pouhon outside
+        | ((s_arr >= 4810.0) & (s_arr <= 5200.0))        # Stavelot outside
+        | ((s_arr >= 5760.0) & (s_arr <= 6160.0))        # Blanchimont outside
+        | (maximum_filter1d(track.gravel_right.astype(float), size=17, mode='wrap') > 0.5)
+    )
+    paved_masks = {+1: paved_L, -1: paved_R}
+
     for side in (+1, -1):
         inner_off = side * (k_inner[side][rows] + kw[side][rows])
         bar_off = (track.barrier_left if side > 0 else track.barrier_right)[rows]
@@ -217,7 +238,14 @@ def build(track, bucket, dem, city=None, boxes=None):
             track.y[rows] - outer_off * np.sin(track.bank[rows]) - 0.004,
             track.xz[rows, 1] + track.left[rows, 1] * outer_off,
         ], -1)
-        ribbon_planar(bucket, 'Spa_RunOff', A, B, N, 8.0, chunk=120)
+        pm = paved_masks[side][rows[:-1]]
+        for is_paved, mat_v, tile_v in ((True, 'Spa_RunOff', 8.0), (False, 'Spa_Grass', 8.0)):
+            mask_r = pm if is_paved else ~pm
+            for ra, rb in linear_runs(mask_r):
+                rb_end = min(len(rows), rb + 2)
+                if rb_end - ra < 2:
+                    continue
+                ribbon_planar(bucket, mat_v, A[ra:rb_end], B[ra:rb_end], N[ra:rb_end], tile_v, chunk=120)
 
     # Spa Red/Yellow Chevron Runoff Strips (Raidillon, Les Combes, Pouhon, Blanchimont, Bus Stop)
     for s0, s1, side in [

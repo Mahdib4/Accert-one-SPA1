@@ -19,7 +19,7 @@ namespace ApexFormula.Editor
     [InitializeOnLoad]
     public static class SpaCircuitPreviewSetup
     {
-        private const string SceneVersion = "spa-v2";
+        private const string SceneVersion = "spa-v4";
         private const string VersionFile = "Library/SpaCircuitSceneVersion.txt";
 
         private const string GlbPath = "Assets/Models/Circuits/SpaCircuit/spa_circuit.glb";
@@ -360,7 +360,7 @@ namespace ApexFormula.Editor
                 else if ((mn.Contains("Facade") || mn.Contains("Quarry") || mn.Contains("Bld") || mn.Contains("Roof") ||
                           mn.Contains("PitGarage") || mn.Contains("Slate") || mn.Contains("Timber") || mn.Contains("Canopy") ||
                           mn.Contains("LmWhiteSteel") || mn.Contains("LmDarkSteel") || mn.Contains("LmRedAccent") ||
-                          mn.Contains("GrandstandSeats") || mn == "Spa_Concrete" || mn == "Spa_Gravel" ||
+                          mn.Contains("GrandstandSeats") || mn == "Spa_P2StandFrame" || mn == "Spa_Concrete" || mn == "Spa_Gravel" ||
                           mn == "Spa_BannerBack" || mn == "Spa_TruckLivery") && shBld != null)
                 {
                     mat = CreateOrLoadMatAsset(mn, shBld);
@@ -380,7 +380,7 @@ namespace ApexFormula.Editor
                     }
 
                     int mode = mn.Contains("Glass") ? 1
-                             : ((mn.Contains("Steel") || mn.Contains("RedAccent") || mn.Contains("BannerBack") || mn.Contains("TruckLivery") || mn.Contains("FacadeTrim")) ? 3
+                             : ((mn.Contains("Steel") || mn.Contains("StandFrame") || mn.Contains("RedAccent") || mn.Contains("BannerBack") || mn.Contains("TruckLivery") || mn.Contains("FacadeTrim")) ? 3
                              : ((mn.Contains("Roof") || mn.Contains("Slate") || mn.Contains("Concrete") || mn.Contains("Gravel") || mn.Contains("Seats") || mn.Contains("Timber")) ? 2 : 0));
                     mat.SetFloat("_SurfaceMode", mode);
                     mat.SetFloat("_Metallic", mode == 3 ? 0.42f : 0.0f);
@@ -413,13 +413,13 @@ namespace ApexFormula.Editor
                 {
                     mat = CreateOrLoadMatAsset(mn, shFoliage);
                     mat.SetTexture("_BaseMap", MobTex("srgb_spa_veg_foliage_2k.png") ?? baseTex);
-                    mat.SetColor("_BaseColor", Color.white);
-                    mat.SetFloat("_Cutoff", 0.42f);
-                    mat.SetFloat("_UpBlend", 0.48f);
-                    mat.SetFloat("_Translucency", 0.42f);
+                    mat.SetColor("_BaseColor", new Color(0.98f, 1.04f, 0.94f, 1.0f));
+                    mat.SetFloat("_Cutoff", 0.45f);
+                    mat.SetFloat("_UpBlend", 0.40f);
+                    mat.SetFloat("_Translucency", 0.52f);
                     mat.SetFloat("_VertexColorTint", 1.0f);
                     mat.SetFloat("_BackFaceNormalFlip", 0.0f);
-                    mat.SetFloat("_CanopyFill", 0.88f);
+                    mat.SetFloat("_CanopyFill", 0.92f);
                     mat.SetFloat("_AlphaToMask", 1.0f);
                     mat.SetFloat("_Cull", 0.0f);
                 }
@@ -448,10 +448,15 @@ namespace ApexFormula.Editor
                     mat.SetTexture("_BaseMap", MobTex(baseName) ?? baseTex);
                     mat.SetTexture("_BumpMap", MobTex("linear_spa_grass_n.png"));
                     mat.SetTexture("_MacroMap", grassMacro);
-                    mat.SetColor("_BaseColor", mn == "Spa_ForestFloor" ? new Color(0.76f, 0.96f, 0.68f, 1.0f) : Color.white);
-                    mat.SetFloat("_BumpScale", 1.25f);
-                    mat.SetFloat("_StripeStrength", mn == "Spa_Grass" ? 0.05f : 0.0f);
-                    mat.SetFloat("_DryStrength", mn == "Spa_Grass" ? 0.22f : 0.14f);
+                    mat.SetColor("_BaseColor", mn == "Spa_ForestFloor"
+                        ? new Color(0.98f, 1.10f, 0.88f, 1.0f)
+                        : new Color(1.06f, 1.15f, 0.94f, 1.0f));
+                    mat.SetFloat("_BumpScale", 1.30f);
+                    mat.SetFloat("_StripeStrength", mn == "Spa_Grass" ? 0.08f : 0.0f);
+                    mat.SetFloat("_DryStrength", mn == "Spa_Grass" ? 0.12f : 0.14f);
+                    mat.SetFloat("_DampStrength", mn == "Spa_Grass" ? 0.34f : 0.28f);
+                    mat.SetFloat("_FineStrength", mn == "Spa_Grass" ? 0.62f : 0.45f);
+                    mat.SetFloat("_Desaturate", 0.06f);
                     mat.SetFloat("_VertexColorTint", 1.0f);
                 }
                 // 8. Eau Rouge Mountain Stream -> ApexFormula/MobileWater
@@ -472,14 +477,15 @@ namespace ApexFormula.Editor
                     mat = CreateOrLoadMatAsset(mn, shBackdrop);
                     mat.SetTexture("_BaseMap", baseTex);
                     mat.SetTexture("_DetailMap", backdropDetail);
-                    mat.SetColor("_BaseColor", Color.white);
-                    mat.SetVector("_DetailSize", new Vector4(24f, 150f, 800f, 0f));
-                    mat.SetFloat("_DetailStrength", 0.65f);
-                    mat.SetColor("_RockColor", new Color(0.32f, 0.33f, 0.30f, 1.0f));
-                    mat.SetFloat("_RockAmount", 0.40f);
-                    mat.SetColor("_ScrubColor", new Color(0.11f, 0.21f, 0.10f, 1.0f));
-                    mat.SetFloat("_ScrubAmount", 0.72f);
-                    mat.SetFloat("_VertexTint", 0.0f);
+                    mat.SetColor("_BaseColor", new Color(0.98f, 1.02f, 0.96f, 1.0f));
+                    mat.SetVector("_DetailSize", new Vector4(28f, 165f, 520f, 0f));
+                    mat.SetFloat("_DetailStrength", 0.74f);
+                    mat.SetColor("_RockColor", new Color(0.42f, 0.43f, 0.41f, 1.0f));
+                    mat.SetFloat("_RockAmount", 0.42f);
+                    mat.SetVector("_SlopeRange", new Vector4(0.14f, 0.36f, 0f, 0f));
+                    mat.SetColor("_ScrubColor", new Color(0.11f, 0.22f, 0.11f, 1.0f));
+                    mat.SetFloat("_ScrubAmount", 0.76f);
+                    mat.SetFloat("_VertexTint", 0.88f);
                 }
                 // 10. Crisp URP Signage / Jumbotron / Start Lights / Brake Boards / Marshals
                 else if (mn == "Spa_LampHead" || mn == "Spa_StartLight" || mn == "Spa_PropVideoScreen" ||
@@ -525,8 +531,10 @@ namespace ApexFormula.Editor
                     if (roadSet.Contains(mn) || groundSet.Contains(mn) || barrierSet.Contains(mn))
                         needsCollider = true;
                     if (barrierSet.Contains(mn) || mn.Contains("Facade") || mn.Contains("Quarry") || mn.Contains("Bld") ||
-                        mn.Contains("Canopy") || mn.Contains("Timber") || mn.Contains("Steel") ||
-                        mn.Contains("PitGarage") || mn.Contains("VegBark") || mn.Contains("Bridge") || mn.Contains("Truck"))
+                        mn.Contains("Canopy") || mn.Contains("Timber") || mn.Contains("Steel") || mn.Contains("StandFrame") ||
+                        mn == "Spa_Concrete" || mn == "Spa_GrandstandSeats" || mn == "Spa_SlateRoof" ||
+                        mn.Contains("PitGarage") || mn.Contains("VegBark") || mn.Contains("VegFoliage") ||
+                        mn.Contains("Bridge") || mn.Contains("Truck"))
                         castShadows = true;
 
                     mats[i] = UpgradeMaterial(m);
@@ -548,14 +556,14 @@ namespace ApexFormula.Editor
 
         private static void SetupArdennesAfternoonAtmosphere()
         {
-            // Golden late-afternoon European sun raking across Eau Rouge & Kemmel ridges
+            // Crisp sunlit European afternoon cross-lighting across Eau Rouge, Kemmel & Ardennes mountain ridges
             var sunGo = new GameObject("Ardennes_Sun_DirectionalLight");
             var light = sunGo.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.color = new Color(1.0f, 0.92f, 0.80f);
-            light.intensity = 2.45f;
+            light.color = new Color(1.0f, 0.96f, 0.89f);
+            light.intensity = 2.70f;
             light.shadows = LightShadows.Soft;
-            sunGo.transform.rotation = Quaternion.Euler(28f, 212f, 0f);
+            sunGo.transform.rotation = Quaternion.Euler(34f, 225f, 0f);
 
             Directory.CreateDirectory(Path.GetDirectoryName(SkyboxAssetPath) ?? "Assets/Settings");
             var skyMat = AssetDatabase.LoadAssetAtPath<Material>(SkyboxAssetPath);
@@ -567,25 +575,25 @@ namespace ApexFormula.Editor
             }
             if (skyMat != null)
             {
-                skyMat.SetFloat("_SunSize", 0.040f);
-                skyMat.SetFloat("_SunSizeConvergence", 5.5f);
-                skyMat.SetFloat("_AtmosphereThickness", 0.95f);
-                skyMat.SetColor("_SkyTint", new Color(0.42f, 0.56f, 0.78f, 1.0f));
-                skyMat.SetColor("_GroundColor", new Color(0.24f, 0.28f, 0.22f, 1.0f));
-                skyMat.SetFloat("_Exposure", 1.12f);
+                skyMat.SetFloat("_SunSize", 0.036f);
+                skyMat.SetFloat("_SunSizeConvergence", 6.0f);
+                skyMat.SetFloat("_AtmosphereThickness", 0.72f);
+                skyMat.SetColor("_SkyTint", new Color(0.42f, 0.58f, 0.88f, 1.0f));
+                skyMat.SetColor("_GroundColor", new Color(0.36f, 0.44f, 0.52f, 1.0f));
+                skyMat.SetFloat("_Exposure", 1.16f);
                 EditorUtility.SetDirty(skyMat);
                 RenderSettings.skybox = skyMat;
             }
 
             RenderSettings.sun = light;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.32f, 0.42f, 0.56f);
-            RenderSettings.ambientEquatorColor = new Color(0.42f, 0.46f, 0.42f);
-            RenderSettings.ambientGroundColor = new Color(0.16f, 0.19f, 0.15f);
+            RenderSettings.ambientSkyColor = new Color(0.48f, 0.64f, 0.86f);
+            RenderSettings.ambientEquatorColor = new Color(0.44f, 0.50f, 0.46f);
+            RenderSettings.ambientGroundColor = new Color(0.22f, 0.27f, 0.20f);
             RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.50f, 0.56f, 0.62f);
-            RenderSettings.fogDensity = 0.00018f;
+            RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.fogColor = new Color(0.64f, 0.75f, 0.88f, 1.0f);
+            RenderSettings.fogDensity = 0.00012f;
             DynamicGI.UpdateEnvironment();
 
             var probeGo = new GameObject("Spa_Ardennes_ReflectionProbe");
@@ -625,7 +633,7 @@ namespace ApexFormula.Editor
             {
                 ("1. Start/Finish & Stand F1", new Vector3(38f, 62f, -66f), new Vector3(8f, 57f, -12f)),
                 ("2. La Source & Pit Exit", new Vector3(-172f, 94f, 275f), new Vector3(-118f, 66f, 210f)),
-                ("3. Eau Rouge & Raidillon", new Vector3(355f, 39f, -135f), new Vector3(490f, 52f, -320f)),
+                ("3. Eau Rouge & Raidillon", new Vector3(362f, 39f, -132f), new Vector3(490f, 52f, -320f)),
                 ("4. Kemmel Straight", new Vector3(585f, 96f, -490f), new Vector3(740f, 88f, -860f)),
                 ("5. Les Combes & Malmedy", new Vector3(935f, 126f, -1350f), new Vector3(840f, 99f, -1510f)),
                 ("6. Pouhon Double-Left", new Vector3(555f, 68f, -1045f), new Vector3(465f, 35f, -1135f)),
@@ -695,6 +703,7 @@ namespace ApexFormula.Editor
             int gridHits = 0;
             if (roles != null && roles.gridPosition != null && roles.gridForward != null)
             {
+                Physics.SyncTransforms();
                 Vector3 p0 = roles.gridPosition.ToVector3();
                 Vector3 fwd = roles.gridForward.ToVector3().normalized;
                 Vector3 right = new Vector3(fwd.z, 0f, -fwd.x);
@@ -705,12 +714,32 @@ namespace ApexFormula.Editor
                     foreach (float df in new[] { -1.8f, 1.8f })
                     foreach (float dr in new[] { -0.95f, 0.95f })
                     {
-                        Vector3 q = c + fwd * df + right * dr + Vector3.up * 5.0f;
-                        if (Physics.Raycast(q, Vector3.down, out RaycastHit hit, 12.0f))
+                        Vector3 q = c + fwd * df + right * dr + Vector3.up * 15.0f;
+                        if (Physics.Raycast(q, Vector3.down, out RaycastHit hit, 30.0f))
                         {
                             var mr = hit.collider.GetComponent<MeshRenderer>();
-                            if (mr != null && mr.sharedMaterials.Length > 0 && roadSet.Contains(mr.sharedMaterials[0].name.Replace(" (Instance)", "")))
-                                gridHits++;
+                            var mfHit = hit.collider.GetComponent<MeshFilter>();
+                            if (mr != null && mfHit != null && mfHit.sharedMesh != null && mr.sharedMaterials.Length > 0)
+                            {
+                                int subIdx = 0;
+                                int triOffset = hit.triangleIndex * 3;
+                                var meshHit = mfHit.sharedMesh;
+                                for (int s = 0; s < meshHit.subMeshCount; s++)
+                                {
+                                    var sm = meshHit.GetSubMesh(s);
+                                    if (triOffset >= sm.indexStart && triOffset < sm.indexStart + sm.indexCount)
+                                    {
+                                        subIdx = s;
+                                        break;
+                                    }
+                                }
+                                if (subIdx < mr.sharedMaterials.Length && mr.sharedMaterials[subIdx] != null)
+                                {
+                                    string hitMat = mr.sharedMaterials[subIdx].name.Replace(" (Instance)", "");
+                                    if (roadSet.Contains(hitMat))
+                                        gridHits++;
+                                }
+                            }
                         }
                     }
                 }

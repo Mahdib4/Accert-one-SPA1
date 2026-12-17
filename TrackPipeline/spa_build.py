@@ -135,8 +135,8 @@ def main():
     stats['micro_props'] = sp.place_micro_props(city, track, b_props)
     add_bucket(glb, 'Props', 'Prop', b_props)
 
-    # 5. Dense Ardennes Pine/Beech/Oak Forest (~3,600 grounded trees)
-    stats['trees'] = sp.place_trees(city, track, glb)
+    # 5. Dense Ardennes Pine/Cedar/Oak Forest & Undergrowth Shrubs
+    stats['trees'] = sp.place_trees(city, track, glb, terrain_bucket=b_terrain)
 
     # 6. 16 km Ardennes Valley Backdrop
     b_back, stats['backdrop'] = bd.build_backdrop(city, proj)

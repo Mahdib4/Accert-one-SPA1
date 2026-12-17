@@ -33,16 +33,16 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _DetailStrength: 0.65
+    - _DetailStrength: 0.74
     - _FlatBase: 0
-    - _RockAmount: 0.4
-    - _ScrubAmount: 0.72
-    - _VertexTint: 0
+    - _RockAmount: 0.42
+    - _ScrubAmount: 0.76
+    - _VertexTint: 0.88
     m_Colors:
-    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _DetailSize: {r: 24, g: 150, b: 800, a: 0}
-    - _RockColor: {r: 0.32, g: 0.33, b: 0.3, a: 1}
-    - _ScrubColor: {r: 0.11, g: 0.21, b: 0.1, a: 1}
-    - _SlopeRange: {r: 0.1, g: 0.38, b: 0, a: 0}
+    - _BaseColor: {r: 0.98, g: 1.02, b: 0.96, a: 1}
+    - _DetailSize: {r: 28, g: 165, b: 520, a: 0}
+    - _RockColor: {r: 0.42, g: 0.43, b: 0.41, a: 1}
+    - _ScrubColor: {r: 0.11, g: 0.22, b: 0.11, a: 1}
+    - _SlopeRange: {r: 0.14, g: 0.36, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
