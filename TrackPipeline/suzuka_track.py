@@ -250,8 +250,8 @@ class Track:
         self.kerb_left = np.zeros(self.n, bool)
         self.kerb_right = np.zeros(self.n, bool)
         k = self.kappa
-        for a, b in self.runs(np.abs(k) > 1.0 / 160.0):
-            if b - a < 4:
+        for a, b in self.runs(np.abs(k) > 1.0 / 120.0):
+            if b - a < 10:
                 continue
             seg_k = k[np.arange(a, b + 1) % self.n]
             kmax = np.abs(seg_k).max()
@@ -265,21 +265,35 @@ class Track:
                 for i in range(start, b + 14):
                     outer[i % self.n] = True
         for s0, s1, side in [
-            (435, 550, -1), (585, 705, -1), (660, 745, +1),   # T1-T2
-            (865, 975, +1), (975, 1065, -1),                  # S Curves 1-2
-            (1115, 1210, +1), (1265, 1410, -1),               # S Curves 3-Gyaku
-            (1485, 1810, +1),                                 # Dunlop Curve
-            (2040, 2115, -1), (2215, 2275, -1), (2250, 2295, +1),  # Degner 1 & 2
-            (2675, 2765, +1), (2745, 2815, -1),               # Hairpin
-            (3000, 3150, -1),                                 # 200R
-            (3575, 3845, +1), (3810, 3890, -1),               # Spoon
-            (4740, 4945, +1), (4890, 4990, -1),               # 130R
-            (5165, 5205, -1), (5215, 5285, +1),               # Casio Triangle Chicane
+            (432, 712, -1), (615, 750, +1),                      # T1-T2 (continuous inside kerb)
+            (856, 980, +1), (950, 1070, -1),                     # S Curves 1-2
+            (1110, 1225, +1), (1255, 1430, -1),                  # S Curves 3-Gyaku
+            (1475, 1815, +1),                                    # Dunlop Curve
+            (2040, 2120, -1), (2065, 2115, +1),                  # Degner 1
+            (2205, 2280, -1), (2230, 2300, +1),                  # Degner 2
+            (2660, 2770, +1), (2695, 2820, -1),                  # Hairpin
+            (2920, 3155, -1),                                    # 200R
+            (3550, 3875, +1), (3755, 3895, -1),                  # Spoon
+            (4725, 4950, +1), (4890, 4995, -1),                  # 130R
+            (5150, 5208, -1), (5170, 5345, +1), (5225, 5480, -1),  # Casio Chicane & Final Curve
         ]:
             arr = self.kerb_left if side > 0 else self.kerb_right
             arr[np.arange(s0, s1 + 1) % self.n] = True
         for arr, capside in ((self.kerb_left, cap_l), (self.kerb_right, cap_r)):
-            arr &= (capside - SIDEWALK - 0.3 - self.width / 2.0) > KERB_W + 0.35
+            ok_cap = (capside - SIDEWALK - 0.3 - self.width / 2.0) > KERB_W + 0.35
+            arr &= ok_cap
+            # Fill short same-side gaps (<= 35 m) where corridor clearance permits, and prune orphan micro-stubs (< 20 m)
+            runs = self.runs(arr)
+            for rk, (ra, rb) in enumerate(runs):
+                nxt_a = runs[(rk + 1) % len(runs)][0]
+                gap = (nxt_a - rb - 1) % self.n
+                if 1 <= gap <= 35:
+                    g_idx = (np.arange(rb + 1, rb + 1 + gap)) % self.n
+                    if np.all(ok_cap[g_idx]):
+                        arr[g_idx] = True
+            for ra, rb in self.runs(arr):
+                if (rb - ra + 1) < 20:
+                    arr[np.arange(ra, rb + 1) % self.n] = False
 
         # --- Real Suzuka Barriers & Wide Grass/Gravel Runoff Setbacks ---
         # Default Suzuka verge = half-width + 4.8 m, expanded smoothly up to real mapped OSM barrier/gravel edges

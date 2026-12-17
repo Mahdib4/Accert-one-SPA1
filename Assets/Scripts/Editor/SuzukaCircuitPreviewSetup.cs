@@ -19,7 +19,7 @@ namespace ApexFormula.Editor
     [InitializeOnLoad]
     public static class SuzukaCircuitPreviewSetup
     {
-        private const string SceneVersion = "suzuka-v2.1";
+        private const string SceneVersion = "suzuka-v3.1";
         private const string VersionFile = "Library/SuzukaCircuitSceneVersion.txt";
 
         private const string GlbPath = "Assets/Models/Circuits/SuzukaCircuit/suzuka_circuit.glb";
@@ -416,13 +416,13 @@ namespace ApexFormula.Editor
                 {
                     mat = CreateOrLoadMatAsset(mn, shFoliage);
                     mat.SetTexture("_BaseMap", MobTex("srgb_suzuka_veg_foliage_2k.png") ?? baseTex);
-                    mat.SetColor("_BaseColor", Color.white);
-                    mat.SetFloat("_Cutoff", 0.42f);
-                    mat.SetFloat("_UpBlend", 0.48f);
-                    mat.SetFloat("_Translucency", 0.42f);
+                    mat.SetColor("_BaseColor", new Color(1.04f, 1.06f, 0.98f, 1.0f));
+                    mat.SetFloat("_Cutoff", 0.45f);
+                    mat.SetFloat("_UpBlend", 0.40f);
+                    mat.SetFloat("_Translucency", 0.52f);
                     mat.SetFloat("_VertexColorTint", 1.0f);
                     mat.SetFloat("_BackFaceNormalFlip", 0.0f);
-                    mat.SetFloat("_CanopyFill", 0.88f);
+                    mat.SetFloat("_CanopyFill", 0.92f);
                     mat.SetFloat("_AlphaToMask", 1.0f);
                     mat.SetFloat("_Cull", 0.0f);
                 }
@@ -532,7 +532,8 @@ namespace ApexFormula.Editor
                         needsCollider = true;
                     if (barrierSet.Contains(mn) || mn.Contains("Facade") || mn.Contains("Bld") ||
                         mn.Contains("Canopy") || mn.Contains("Steel") || mn.Contains("Ferris") ||
-                        mn.Contains("PitGarage") || mn.Contains("VegBark") || mn.Contains("Bridge") || mn.Contains("Truck"))
+                        mn.Contains("PitGarage") || mn.Contains("VegBark") || mn.Contains("Bridge") || mn.Contains("Truck") ||
+                        mn == "Suzuka_Concrete" || mn == "Suzuka_GrandstandSeats")
                         castShadows = true;
 
                     mats[i] = UpgradeMaterial(m);

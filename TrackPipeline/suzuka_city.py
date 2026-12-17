@@ -15,6 +15,7 @@ import shapely
 from scipy.spatial import cKDTree
 from shapely import STRtree
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box as sbox
+from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -113,6 +114,7 @@ class City:
         self.creek_polys = []
         self.forest_union = Polygon()
         self.building_union = Polygon()
+        self.road_union = Polygon()
         self.building_polys = []
 
         # Lock continuous ground-level exterior barrier/pit/shoulder heights (SKIPPING bridge deck!)
@@ -377,6 +379,7 @@ class City:
                 excl = excl.union(plaza.buffer(0.5))
             rd_u = unary_union(roads).difference(excl).intersection(self.scene).buffer(0)
             if not rd_u.is_empty:
+                self.road_union = rd_u
                 _polygon_terrain_grid(bucket, 'Suzuka_StreetAsphalt', rd_u,
                                       lambda x, z: self.terrain_height(x, z) + 0.10,
                                       self.terrain_normal, None, 6.0, grid_step=14.0)
@@ -508,6 +511,7 @@ class City:
             c_bot = np.array([tone * 0.78, tone * 0.78, tone * 0.78, 1.0])
             c_top = np.array([tone, tone, tone, 1.0])
 
+            p = orient(p, sign=1.0)
             coords = list(p.exterior.coords)[:-1]
             pts = np.array(coords)
             u_acc = 0.0
@@ -518,10 +522,8 @@ class City:
                 L = math.hypot(dx, dz)
                 if L < 0.2:
                     continue
+                # Polygon is oriented CCW in 2D (x, z), so +90 deg right-hand [dz, -dx] is guaranteed outward even on concave L/U shapes
                 nrm = np.array([dz / L, 0.0, -dx / L])
-                mid = np.array([(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5])
-                if np.dot(nrm[[0, 2]], mid - np.array([c.x, c.y])) < 0:
-                    nrm = -nrm
                 base = len(w_pos)
                 w_pos.extend([[a[0], y_bot, a[1]], [b[0], y_bot, b[1]], [b[0], y_top, b[1]], [a[0], y_top, a[1]]])
                 w_nrm.extend([nrm] * 4)
@@ -539,14 +541,50 @@ class City:
                 self._add_hipped_tile_roof(bucket, p, y_top, ridge_h=min(3.2, max(1.6, math.sqrt(p.area) * 0.15)))
             else:
                 polygon_flat(bucket, 'Suzuka_RoofMembrane', p, lambda x, z, yt=y_top: np.full_like(x, yt), 12.0)
-                if is_near and p.area >= 140.0:
+                if not supported and p.area >= 100.0 and d_tr < 750.0:
+                    # Perimeter precast concrete parapet lip (+0.55 m) so flat commercial roofs have real thickness
+                    par_h = 0.55
+                    par_w = 0.36
+                    pp_pos, pp_nrm, pp_uv, pp_idx = [], [], [], []
+                    u_p = 0.0
+                    for k in range(len(pts)):
+                        a, b = pts[k], pts[(k + 1) % len(pts)]
+                        dx, dz = b[0] - a[0], b[1] - a[1]
+                        L = math.hypot(dx, dz)
+                        if L < 0.2:
+                            continue
+                        n_o = np.array([dz / L, 0.0, -dx / L])
+                        n_i = -n_o
+                        b0 = len(pp_pos)
+                        a3, b3 = np.array([a[0], y_top, a[1]]), np.array([b[0], y_top, b[1]])
+                        ai, bi = a3 - n_o * par_w, b3 - n_o * par_w
+                        up_v = np.array([0.0, par_h, 0.0])
+                        # Outer face
+                        pp_pos.extend([a3, b3, b3 + up_v, a3 + up_v]); pp_nrm.extend([n_o] * 4)
+                        pp_uv.extend([(u_p / 6.0, 0.2), ((u_p + L) / 6.0, 0.2), ((u_p + L) / 6.0, 0.0), (u_p / 6.0, 0.0)])
+                        pp_idx.extend([(b0, b0 + 1, b0 + 2), (b0, b0 + 2, b0 + 3)])
+                        # Inner face
+                        pp_pos.extend([bi, ai, ai + up_v, bi + up_v]); pp_nrm.extend([n_i] * 4)
+                        pp_uv.extend([(u_p / 6.0, 0.2), ((u_p + L) / 6.0, 0.2), ((u_p + L) / 6.0, 0.0), (u_p / 6.0, 0.0)])
+                        pp_idx.extend([(b0 + 4, b0 + 5, b0 + 6), (b0 + 4, b0 + 6, b0 + 7)])
+                        # Top coping
+                        pp_pos.extend([a3 + up_v, b3 + up_v, bi + up_v, ai + up_v]); pp_nrm.extend([[0.0, 1.0, 0.0]] * 4)
+                        pp_uv.extend([(0.0, 0.0), (L / 6.0, 0.0), (L / 6.0, 0.12), (0.0, 0.12)])
+                        pp_idx.extend([(b0 + 8, b0 + 9, b0 + 10), (b0 + 8, b0 + 10, b0 + 11)])
+                        u_p += L
+                    if pp_pos:
+                        bucket.add('Suzuka_Concrete', pp_pos, pp_nrm, pp_uv, pp_idx, center=np.array([c.x, y_top, c.y]))
+                if is_near or (p.area >= 180.0 and d_tr < 650.0):
                     inset = p.buffer(-2.4)
                     if not inset.is_empty and inset.area > 16.0:
                         ic = inset.centroid
                         if inset.contains(ic):
                             hw_b = min(6.0, max(2.0, math.sqrt(inset.area) * 0.24))
+                            ry_b = rnd('ry', bid) * math.pi
                             box(bucket, 'Suzuka_LmWhiteSteel', (ic.x, y_top, ic.y), (hw_b, 1.65, hw_b * 0.8),
-                                yaw=rnd('ry', bid) * math.pi, faces='no_bottom')
+                                yaw=ry_b, faces='no_bottom')
+                            box(bucket, 'Suzuka_LmDarkSteel', (ic.x, y_top + 1.65, ic.y), (hw_b * 0.72, 0.42, hw_b * 0.56),
+                                yaw=ry_b, faces='no_bottom')
 
             kept_polys.append(p)
             count += 1

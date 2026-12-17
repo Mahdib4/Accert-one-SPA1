@@ -92,8 +92,8 @@ namespace ApexFormula.Circuits
             Shader.SetGlobalFloat(IdFoliageWetness, 0.0f);
             Shader.SetGlobalFloat(IdFoliageSnow, 0.0f);
             Shader.SetGlobalFloat(IdFoliageNight, 0.0f);
-            Shader.SetGlobalVector(IdFoliageLook, new Vector4(1.0f, 0.70f, 0.80f, 0.36f));
-            Shader.SetGlobalVector(IdFoliageLook2, new Vector4(0.55f, 0.0f, 0.0f, 0.0f));
+            Shader.SetGlobalVector(IdFoliageLook, new Vector4(1.0f, 0.78f, 0.76f, 0.44f));
+            Shader.SetGlobalVector(IdFoliageLook2, new Vector4(0.65f, 0.0f, 0.0f, 0.0f));
             Shader.SetGlobalVector(IdGrassLook, new Vector4(1.0f, 0.35f, 0.58f, 0.10f));
             Shader.SetGlobalFloat(IdCrowdMotion, 1.0f);
         }

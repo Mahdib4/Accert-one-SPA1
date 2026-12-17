@@ -280,8 +280,8 @@ def build(track, bucket, dem, city=None, boxes=None):
     _k_mesh = -np.sum(_dl * track.fwd, axis=1) / (2.0 * STEP)
     _k_in = {s: maximum_filter1d(np.maximum(np.maximum(s * _k_mesh, s * track.kappa), 0.0), size=5, mode='wrap')
              for s in (+1, -1)}
-    kw = {+1: KERB_W * np.clip(gauss_circ(track.kerb_left.astype(float), 1.2) * 1.6 - 0.3, 0, 1),
-          -1: KERB_W * np.clip(gauss_circ(track.kerb_right.astype(float), 1.2) * 1.6 - 0.3, 0, 1)}
+    kw = {+1: KERB_W * np.clip(gauss_circ(track.kerb_left.astype(float), 1.8) * 1.48 - 0.24, 0, 1),
+          -1: KERB_W * np.clip(gauss_circ(track.kerb_right.astype(float), 1.8) * 1.48 - 0.24, 0, 1)}
     k_inner, k_outer = {}, {}
     for side in (+1, -1):
         hw = track.width / 2.0

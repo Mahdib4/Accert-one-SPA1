@@ -335,16 +335,22 @@ def place_micro_props(city, track, bucket):
 
 
 def place_trees(city, track, glb, terrain_bucket=None):
-    """Place ~3,400 grounded Japanese temperate trees across near/mid/far Mie woodland belts."""
-    t_lib = _extract_glb_nodes(RES / 'trees' / 'blender_3d_trees' / 'trees_temperate_silverstone.glb', {
+    """Place RR3-inspired lush 3D Japanese cedars, pines, broadleaf woodland & shrubs across Suzuka."""
+    t_lib = _extract_glb_nodes(RES / 'trees' / 'blender_3d_trees' / 'trees_temperate_monza.glb', {
         'Tree_Foliage': 'Suzuka_VegFoliage',
         'Tree_Bark': 'Suzuka_VegBark',
     })
-    species_near = [s for s in ('scots_pine_near', 'corsican_pine_near', 'beech_near', 'oak_near',
-                                'birch_near', 'maple_near', 'ash_near', 'hawthorn_near') if s in t_lib]
-    species_mid = [s for s in ('scots_pine_mid', 'corsican_pine_mid', 'beech_mid', 'oak_mid',
-                               'birch_mid', 'maple_mid', 'ash_mid') if s in t_lib]
-    species_far = [s for s in ('scots_pine_far', 'beech_far', 'oak_far', 'birch_far', 'maple_far') if s in t_lib]
+
+    species_near = [s for s in (
+        'cedar_near', 'scots_pine_near', 'cedar_near',
+        'oak_near', 'maple_near', 'chestnut_near',
+        'hornbeam_near', 'alder_near', 'lime_near',
+    ) if s in t_lib]
+    species_shrub = [s for s in ('elder_near', 'hazel_near') if s in t_lib]
+    species_mid = [s for s in ('cedar_mid', 'scots_pine_mid', 'oak_mid', 'maple_mid',
+                               'chestnut_mid', 'hornbeam_mid', 'alder_mid') if s in t_lib]
+    species_far = [s for s in ('cedar_far', 'scots_pine_far', 'oak_far', 'maple_far',
+                               'chestnut_far', 'hornbeam_far') if s in t_lib]
 
     bark_min_y = {}
     for nd_name, parts_list in t_lib.items():
@@ -411,6 +417,9 @@ def place_trees(city, track, glb, terrain_bucket=None):
     plaza = getattr(city, 'paddock_plaza', None)
     if plaza is not None and not plaza.is_empty:
         blocked = blocked.union(plaza.buffer(2.5)).buffer(0)
+    road_u = getattr(city, 'road_union', None)
+    if road_u is not None and not road_u.is_empty:
+        blocked = blocked.union(road_u.buffer(2.5)).buffer(0)
     if not city.building_union.is_empty:
         blocked = blocked.union(city.building_union.buffer(2.5)).buffer(0)
     shapely.prepare(blocked)
@@ -420,14 +429,23 @@ def place_trees(city, track, glb, terrain_bucket=None):
     bark_bucket = Bucket(tile=220.0)
     rng = np.random.default_rng(1964)
     placed = []
-    min_spacing_sq = 7.4 ** 2
+    min_spacing_sq = 6.2 ** 2
 
-    def try_place(px, pz, node_name, sc):
+    def _botanical_tint(node_name):
+        if 'cedar' in node_name or 'pine' in node_name:
+            return np.array([0.86, 0.96, 0.84, 1.0])
+        if 'maple' in node_name and rng.random() < 0.14:
+            return np.array([1.06, 0.94, 0.76, 1.0])
+        if 'oak' in node_name or 'chestnut' in node_name or 'hornbeam' in node_name:
+            return np.array([0.90, 0.96, 0.85, 1.0])
+        return np.array([0.98, 1.03, 0.90, 1.0])
+
+    def try_place(px, pz, node_name, sc, spacing_sq=min_spacing_sq, ground_sink=0.55):
         pt = Point(px, pz)
         if not city.land.contains(pt) or blocked.contains(pt):
             return False
         for ox, oz in placed:
-            if (px - ox) ** 2 + (pz - oz) ** 2 < min_spacing_sq:
+            if (px - ox) ** 2 + (pz - oz) ** 2 < spacing_sq:
                 return False
         y_ana = float(city.terrain_height(np.array([px]), np.array([pz]))[0])
         if terrain_bucket is not None:
@@ -437,57 +455,87 @@ def place_trees(city, track, glb, terrain_bucket=None):
             base_y = min(gy, y_ana)
         else:
             base_y = y_ana
-        py = base_y - max(0.0, bark_min_y.get(node_name, 0.0) * sc) - 0.55
+        py = base_y - max(0.0, bark_min_y.get(node_name, 0.0) * sc) - ground_sink
         yaw = float(rng.uniform(0, 2 * math.pi))
         c, s = math.cos(yaw), math.sin(yaw)
         R = np.array([[c, 0.0, s], [0.0, 1.0, 0.0], [-s, 0.0, c]])
         T = np.array([px, py, pz])
+        btint = _botanical_tint(node_name)
         for mat, pos, nrm, uv, idx, col in t_lib[node_name]:
             bkt = foliage_bucket if 'Foliage' in mat else bark_bucket
             n_rot = nrm @ R.T
+            c_out = col
             if 'Foliage' in mat:
                 n_rot[:, 1] = np.maximum(n_rot[:, 1], 0.16)
                 n_rot /= np.maximum(np.linalg.norm(n_rot, axis=1, keepdims=True), 1e-6)
-            bkt.add(mat, (pos * sc) @ R.T + T, n_rot, uv, idx, center=T, col=col)
+                c_out = (col * btint) if col is not None else np.broadcast_to(btint, (len(pos), 4))
+            bkt.add(mat, (pos * sc) @ R.T + T, n_rot, uv, idx, center=T, col=c_out)
         placed.append((px, pz))
         return True
 
-    # 1. Near Suzuka Forest Belt (~340 hero *_near trees)
+    # 1. Near Suzuka 3D Hero Woodland (~680 3D trees across 6..115 m, NO flat cards near track!)
     near_count = 0
-    for s in np.arange(10.0, track.length2d - 10.0, 18.0):
+    for s in np.arange(8.0, track.length2d - 8.0, 12.5):
+        if near_count >= 440:
+            break
         i = int(round(s)) % track.n
         if track.bridge[i] or track.covered[i]:
             continue
         for side in (+1, -1):
-            dist_out = float(rng.uniform(6.0, 34.0))
+            dist_out = float(rng.uniform(6.0, 46.0))
             xz, _ = track.barrier_xy(side, [i], extra=dist_out)
             px, pz = float(xz[0, 0]), float(xz[0, 1])
-            sp = rng.choice(species_near) if near_count < 340 else rng.choice(species_mid)
-            if try_place(px, pz, sp, float(rng.uniform(0.85, 1.28))):
-                if '_near' in sp:
-                    near_count += 1
-
-    # 2. Mid Suzuka Hills & West Woodlands (~1,450 *_mid trees)
-    mid_count = 0
-    for _ in range(3200):
-        if mid_count >= 1450:
+            sp = rng.choice(species_near)
+            if try_place(px, pz, sp, float(rng.uniform(0.84, 1.24))):
+                near_count += 1
+    for _ in range(1600):
+        if near_count >= 680:
             break
         px = float(rng.uniform(-2420.0, 1120.0))
         pz = float(rng.uniform(-1480.0, 1580.0))
         d, _ = city.track_tree.query([px, pz])
-        if 42.0 <= d <= 230.0:
-            if try_place(px, pz, rng.choice(species_mid), float(rng.uniform(0.90, 1.38))):
+        if 38.0 <= d <= 115.0:
+            if try_place(px, pz, rng.choice(species_near), float(rng.uniform(0.88, 1.28))):
+                near_count += 1
+
+    # 1B. Roadside Undergrowth & Forest-Edge Shrubs (~420 low bushes between barriers and tree trunks)
+    shrub_count = 0
+    if species_shrub:
+        for _ in range(1800):
+            if shrub_count >= 420:
+                break
+            i = int(rng.integers(0, track.n))
+            if track.bridge[i] or track.covered[i]:
+                continue
+            side = +1 if rng.random() < 0.5 else -1
+            dist_out = float(rng.uniform(8.0, 52.0))
+            xz, _ = track.barrier_xy(side, [i], extra=dist_out)
+            px, pz = float(xz[0, 0]), float(xz[0, 1])
+            if try_place(px, pz, rng.choice(species_shrub), float(rng.uniform(0.80, 1.35)),
+                         spacing_sq=4.2 ** 2, ground_sink=0.22):
+                shrub_count += 1
+
+    # 2. Mid Suzuka Hills & West Woodlands (~950 *_mid trees strictly outside 115 m!)
+    mid_count = 0
+    for _ in range(2800):
+        if mid_count >= 950:
+            break
+        px = float(rng.uniform(-2420.0, 1120.0))
+        pz = float(rng.uniform(-1480.0, 1580.0))
+        d, _ = city.track_tree.query([px, pz])
+        if 115.0 <= d <= 280.0:
+            if try_place(px, pz, rng.choice(species_mid), float(rng.uniform(0.92, 1.38))):
                 mid_count += 1
 
-    # 3. Far Mie Woodland Ridges (~1,600 *_far trees)
+    # 3. Far Mie Woodland Ridges (~1,400 *_far trees across 280..1050 m)
     far_count = 0
-    for _ in range(3400):
-        if far_count >= 1600:
+    for _ in range(3200):
+        if far_count >= 1400:
             break
         px = float(rng.uniform(-2480.0, 1180.0))
         pz = float(rng.uniform(-1530.0, 1630.0))
         d, _ = city.track_tree.query([px, pz])
-        if 230.0 <= d <= 1050.0:
+        if 280.0 <= d <= 1050.0:
             if try_place(px, pz, rng.choice(species_far), float(rng.uniform(1.0, 1.48))):
                 far_count += 1
 
@@ -503,6 +551,7 @@ def place_trees(city, track, glb, terrain_bucket=None):
     return dict(
         trees_placed=len(placed),
         near_trees=near_count,
+        shrubs=shrub_count,
         mid_trees=mid_count,
         far_trees=far_count,
         tree_tris=foliage_bucket.triangle_count() + bark_bucket.triangle_count(),

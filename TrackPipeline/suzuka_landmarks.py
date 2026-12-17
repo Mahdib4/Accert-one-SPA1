@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 from shapely.geometry import LineString, MultiPolygon, Polygon
+from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -46,6 +47,7 @@ def _extrude_poly(bucket, mat_wall, mat_roof, poly, y_bot_fn, y_top_fn,
         g = g.simplify(0.5, preserve_topology=True)
         if g.is_empty or g.area < 4.0:
             continue
+        g = orient(g, sign=1.0)
         coords = list(g.exterior.coords)[:-1]
         if len(coords) < 3:
             continue
@@ -63,10 +65,8 @@ def _extrude_poly(bucket, mat_wall, mat_roof, poly, y_bot_fn, y_top_fn,
             L = math.hypot(dx, dz)
             if L < 0.2:
                 continue
+            # Strictly CCW in 2D (x, z) -> [dz, -dx] is guaranteed outward even on curved/concave stands!
             n = np.array([dz / L, 0.0, -dx / L])
-            mid = np.array([(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5])
-            if np.dot(n[[0, 2]], mid - c) < 0:
-                n = -n
             base = len(pos)
             pos.extend([[a[0], yb[k], a[1]], [b[0], yb[(k + 1) % len(pts)], b[1]],
                         [b[0], yt[(k + 1) % len(pts)], b[1]], [a[0], yt[k], a[1]]])
@@ -149,7 +149,9 @@ def _stand_spec(name_str: str):
         return (7.4, 11.2, True, 12, 1.55, 2.10, 3)
     if nm in ('B1', 'B2'):
         return (4.5, 11.5, True, 12, 1.85, 2.45, 2)
-    return (1.6, 7.6, False, 10, 2.15, 2.85, 2)
+    if nm in ('C', 'Q2'):
+        return (2.2, 9.2, True, 11, 1.95, 2.55, 2)
+    return (1.8, 7.8, False, 10, 2.15, 2.85, 2)
 
 
 def _build_grandstands(city, track, bucket):
@@ -216,7 +218,7 @@ def _build_grandstands(city, track, bucket):
             span_v = max(5.0, v1 - v0)
             y_min, y_max = city.ground_at_polygon(g, step=12.0)
             y_base = 0.5 * (y_min + y_max)
-            y_bot = y_min - 5.5
+            y_bot = y_min - 6.0
             y_front = max(y_base + 1.2, float(track.y[tidx]) + front_lift)
 
             def top_bowl_y(x, z, dm=v0, ds=span_v, yf=y_front, bh=bowl_h):
@@ -224,17 +226,19 @@ def _build_grandstands(city, track, bucket):
                 frac = np.clip((vv - dm) / ds, 0.0, 1.0)
                 return yf + frac * bh
 
+            # Solid architectural precast concrete stadium podium & side/rear structural walls (CCW outward winding)
             _extrude_poly(
-                bucket, 'Suzuka_FacadeModern', None, g,
+                bucket, 'Suzuka_Concrete', None, g,
                 lambda x, z, yb=y_bot: np.full_like(np.asarray(x, float), yb),
-                top_bowl_y, uv_tile_u=22.0, uv_tile_v=14.0,
-                col_bot=[0.78, 0.78, 0.80, 1.0], col_top=[0.98, 0.98, 0.99, 1.0],
+                top_bowl_y, uv_tile_u=18.0, uv_tile_v=10.0,
+                col_bot=[0.72, 0.73, 0.75, 1.0], col_top=[0.96, 0.96, 0.98, 1.0],
             )
 
-            # Stepped Multi-Color Suzuka Seating Tiers + Staggered Audience Sub-Rows
+            # Stepped Concrete Risers + Multi-Color Suzuka Seating Tiers + Staggered Audience Sub-Rows
             n_tiers = max(5, min(tiers_cap, int(round(span_v / 1.85))))
             td = span_v / n_tiers
             trise = bowl_h / n_tiers
+            nrm_front = np.array([to_tr[0], 0.0, to_tr[1]])
             nrm_crowd = np.array([to_tr[0], 0.18, to_tr[1]])
             nrm_crowd /= np.linalg.norm(nrm_crowd)
 
@@ -242,6 +246,20 @@ def _build_grandstands(city, track, bucket):
                 va = v0 + t * td
                 vb = va + td
                 y_tread = y_front + (t + 0.5) * trise
+
+                # Solid vertical concrete tier riser eliminating any gap/void between rows
+                scan_riser = LineString([along2 * (u0 - 1.0) + back2 * (va + 0.04),
+                                         along2 * (u1 + 1.0) + back2 * (va + 0.04)]).intersection(g)
+                for seg_coords in _extract_intervals(scan_riser):
+                    pa_r = np.array([seg_coords[0][0], y_tread - trise - 0.10, seg_coords[0][1]])
+                    pb_r = np.array([seg_coords[-1][0], y_tread - trise - 0.10, seg_coords[-1][1]])
+                    l_r = float(np.linalg.norm(pb_r[[0, 2]] - pa_r[[0, 2]]))
+                    if l_r >= 0.8:
+                        _add_upright_quad(
+                            bucket, 'Suzuka_Concrete', pa_r, pb_r, trise + 0.14, nrm_front,
+                            0.0, l_r / 8.0, 0.55, 0.0,
+                            col_bot=[0.74, 0.75, 0.77, 1.0], col_top=[0.96, 0.96, 0.98, 1.0],
+                        )
 
                 strip_poly = Polygon([
                     along2 * (u0 - 2.0) + back2 * va,
@@ -290,11 +308,23 @@ def _build_grandstands(city, track, bucket):
                             )
                             cur += blk_len + (0.26 if rng.random() < 0.22 else 0.05)
 
-            # Front Balcony Upright Sponsor Banners
+            # Front Balcony Architectural Concrete Parapet, Steel Safety Handrail & Upright Sponsor Banners
             scan_f = LineString([along2 * (u0 - 1.0) + back2 * (v0 + 0.55), along2 * (u1 + 1.0) + back2 * (v0 + 0.55)]).intersection(g)
             for seg_coords in _extract_intervals(scan_f):
                 p_a, p_b = np.array(seg_coords[0]), np.array(seg_coords[-1])
                 L_seg = float(np.linalg.norm(p_b - p_a))
+                if L_seg < 2.0:
+                    continue
+                pa_w = np.array([p_a[0], y_front - 0.15, p_a[1]])
+                pb_w = np.array([p_b[0], y_front - 0.15, p_b[1]])
+                _add_upright_quad(bucket, 'Suzuka_Concrete', pa_w, pb_w, 1.15, nrm_front, 0.0, L_seg / 8.0, 0.65, 0.0)
+                _add_upright_quad(bucket, 'Suzuka_LmRedAccent',
+                                  pa_w + nrm_front * 0.04 + [0, 0.92, 0],
+                                  pb_w + nrm_front * 0.04 + [0, 0.92, 0],
+                                  0.20, nrm_front, 0.0, L_seg / 4.0, 1.0, 0.0)
+                _beam(bucket, 'Suzuka_LmDarkSteel',
+                      pa_w + [0, 1.24, 0], pb_w + [0, 1.24, 0], 0.12, 0.10)
+
                 if L_seg < 4.5:
                     continue
                 dir_u = (p_b - p_a) / L_seg
@@ -309,12 +339,24 @@ def _build_grandstands(city, track, bucket):
                                    p_a[1] + dir_u[1] * (cur + w_b) + to_tr[1] * 0.65])
                     r_ban = banner_i % 8
                     _add_upright_quad(bucket, 'Suzuka_Banner', pa, pb, 0.82,
-                                      np.array([to_tr[0], 0.0, to_tr[1]]),
-                                      0.0, 1.0, (r_ban + 1) / 8.0, r_ban / 8.0)
+                                      nrm_front, 0.0, 1.0, (r_ban + 1) / 8.0, r_ban / 8.0)
                     banner_i += 1
                     cur += w_b + 0.3
 
-            # Sweeping White Tensile Canopy Roof ONLY on real covered Suzuka grandstands (V2, VIP, B1/B2)
+            # Rear Concourse Back Concrete Wind-Wall + Coping Rail above Top Tier
+            scan_b = LineString([along2 * (u0 - 1.0) + back2 * (v1 - 0.55), along2 * (u1 + 1.0) + back2 * (v1 - 0.55)]).intersection(g)
+            for seg_coords in _extract_intervals(scan_b):
+                p_a, p_b = np.array(seg_coords[0]), np.array(seg_coords[-1])
+                L_seg = float(np.linalg.norm(p_b - p_a))
+                if L_seg < 2.0:
+                    continue
+                y_rear_top = y_front + bowl_h
+                pa_b = np.array([p_a[0], y_rear_top - 0.25, p_a[1]])
+                pb_b = np.array([p_b[0], y_rear_top - 0.25, p_b[1]])
+                _add_upright_quad(bucket, 'Suzuka_Concrete', pa_b, pb_b, 1.70, nrm_front, 0.0, L_seg / 8.0, 0.8, 0.0)
+                _beam(bucket, 'Suzuka_LmDarkSteel', pa_b + [0, 1.72, 0], pb_b + [0, 1.72, 0], 0.18, 0.12)
+
+            # 3D Architectural Cantilevered PTFE Canopy + Fascia Rim + Rear Steel Truss Columns
             if has_canopy:
                 def roof_y(x, z, dm=v0, ds=span_v, yf=y_front, bh=bowl_h):
                     vv = np.asarray(x, float) * back2[0] + np.asarray(z, float) * back2[1]
@@ -322,11 +364,17 @@ def _build_grandstands(city, track, bucket):
                     wave = 1.8 * np.sin(frac * math.pi)
                     return yf + bh + 4.4 + wave
 
+                def roof_y_top(x, z):
+                    return roof_y(x, z) + 0.36
+
                 canopy_poly = g.buffer(2.2, join_style=2).difference(safe_cut).buffer(0)
                 if not canopy_poly.is_empty:
-                    polygon_flat(bucket, 'Suzuka_CanopyWhite', canopy_poly, roof_y, 12.0)
+                    polygon_flat(bucket, 'Suzuka_CanopyWhite', canopy_poly, roof_y_top, 12.0)
+                    _extrude_poly(bucket, 'Suzuka_LmWhiteSteel', None, canopy_poly, roof_y, roof_y_top,
+                                  uv_tile_u=14.0, uv_tile_v=2.0, col_bot=[0.84, 0.85, 0.88, 1.0], col_top=[1.0, 1.0, 1.0, 1.0])
 
-                n_ribs = max(3, int(round(span_u / 14.0)) + 1)
+                n_ribs = max(3, int(round(span_u / 13.5)) + 1)
+                front_eaves_pts = []
                 for ir in range(n_ribs):
                     uu = u0 + span_u * (ir + 0.5) / n_ribs
                     rib_line = LineString([along2 * uu + back2 * (v0 - 3.0), along2 * uu + back2 * (v1 + 3.0)]).intersection(g)
@@ -340,10 +388,18 @@ def _build_grandstands(city, track, bucket):
                     yt_r = float(roof_y(np.array([q_rear[0]]), np.array([q_rear[1]]))[0])
                     yt_f = float(roof_y(np.array([q_front[0]]), np.array([q_front[1]]))[0])
                     p_col_bot = np.array([q_rear[0], yb_r, q_rear[1]])
+                    p_col_mid = np.array([q_rear[0], y_front + bowl_h + 0.2, q_rear[1]])
                     p_col_top = np.array([q_rear[0], yt_r + 0.25, q_rear[1]])
-                    p_front_tip = np.array([q_front[0], yt_f - 0.15, q_front[1]])
-                    _beam(bucket, 'Suzuka_LmWhiteSteel', p_col_bot, p_col_top, 0.68, 0.68)
-                    _beam(bucket, 'Suzuka_LmWhiteSteel', p_col_top - [0, 0.2, 0], p_front_tip, 0.46, 0.72)
+                    p_front_tip = np.array([q_front[0], yt_f - 0.12, q_front[1]])
+                    p_mid_chord = 0.55 * p_col_top + 0.45 * p_front_tip
+                    _beam(bucket, 'Suzuka_LmWhiteSteel', p_col_bot, p_col_top, 0.72, 0.72)
+                    _beam(bucket, 'Suzuka_LmWhiteSteel', p_col_top - [0, 0.18, 0], p_front_tip, 0.48, 0.70)
+                    _beam(bucket, 'Suzuka_LmDarkSteel', p_col_mid, p_mid_chord - [0, 0.28, 0], 0.30, 0.34)
+                    front_eaves_pts.append(p_front_tip)
+                for ek in range(len(front_eaves_pts) - 1):
+                    _beam(bucket, 'Suzuka_LmRedAccent',
+                          front_eaves_pts[ek] + [0, 0.18, 0],
+                          front_eaves_pts[ek + 1] + [0, 0.18, 0], 0.22, 0.24)
 
             stand_polys.append(g)
             # Clear sightline corridor extending 32 m toward track in front of every stand
@@ -553,9 +609,14 @@ def _build_f1_pit_complex_and_paddock(city, track, bucket, boxes=None):
         bucket.add('Suzuka_LmWhiteSteel', [A + [0, h1, 0], B + [0, h1, 0], B2, A2],
                    [[0, -1, 0]] * 4, [(0, 0), (2, 0), (2, 1), (0, 1)], [(0, 1, 2), (0, 2, 3)])
         _add_upright_quad(bucket, 'Suzuka_BldGlass', B2 - inw * 0.4, A2 - inw * 0.4, h2, inw, 0.0, 2.2, 1.0, 0.0)
-        # Signature Suzuka bright white horizontal balcony fascia bands
+        # Signature Suzuka bright white horizontal balcony fascia bands + Level 2 & 3 steel handrails & mullions
         _add_upright_quad(bucket, 'Suzuka_LmWhiteSteel', B2 + [0, 0.0, 0], A2 + [0, 0.0, 0], 0.95, inw, 0.0, 1.0, 1.0, 0.0)
         _add_upright_quad(bucket, 'Suzuka_LmWhiteSteel', B2 + [0, 4.1, 0], A2 + [0, 4.1, 0], 0.85, inw, 0.0, 1.0, 1.0, 0.0)
+        _beam(bucket, 'Suzuka_LmDarkSteel', A2 + inw * 0.06 + [0, 1.05, 0], B2 + inw * 0.06 + [0, 1.05, 0], 0.10, 0.10)
+        _beam(bucket, 'Suzuka_LmDarkSteel', A2 + inw * 0.06 + [0, 5.05, 0], B2 + inw * 0.06 + [0, 5.05, 0], 0.10, 0.10)
+        for mul_f in (0.0, 0.33, 0.67, 1.0):
+            p_mul = A2 * (1.0 - mul_f) + B2 * mul_f + inw * 0.04
+            _beam(bucket, 'Suzuka_LmWhiteSteel', p_mul, p_mul + [0, h2, 0], 0.18, 0.22)
 
         # Undulating Suzuka White Cantilevered Roof Wing + Red Fascia + Trackside Banners
         R_f1 = A2 + inw * 1.8 + [0, h2, 0]
@@ -574,9 +635,17 @@ def _build_f1_pit_complex_and_paddock(city, track, bucket, boxes=None):
         if m_k == 9:
             c_rc = 0.5 * (A2 + B2) + outw * 7.5 + [0, h2, 0]
             box(bucket, 'Suzuka_LmWhiteSteel', c_rc - [0, 0.5, 0], (14.5, 11.5, 12.5), yaw=yaw, faces='all')
+            for rib_z in (-5.2, 0.0, 5.2):
+                p_rib_a = c_rc + fwd3 * rib_z + [0, 4.4, 0]
+                p_rib_b = p_rib_a + inw * 8.5 + [0, 1.8, 0]
+                _beam(bucket, 'Suzuka_LmDarkSteel', p_rib_a, p_rib_b, 0.42, 0.55)
             box(bucket, 'Suzuka_BldGlass', c_rc + [0, 6.2, 0] + inw * 2.0, (22.0, 4.8, 15.0), yaw=yaw, faces='all')
             box(bucket, 'Suzuka_LmRedAccent', c_rc + [0, 11.0, 0] + inw * 2.0, (23.0, 0.80, 16.0), yaw=yaw, faces='all')
             box(bucket, 'Suzuka_LmWhiteSteel', c_rc + [0, 11.8, 0] + inw * 2.0, (19.0, 2.2, 13.5), yaw=yaw, faces='all')
+            box(bucket, 'Suzuka_LmDarkSteel', c_rc + [0, 14.0, 0] + inw * 2.0, (18.2, 0.35, 12.8), yaw=yaw, faces='all')
+            for ant_off in (-4.8, 4.8):
+                p_ant = c_rc + [0, 14.3, 0] + inw * 2.0 + fwd3 * ant_off
+                box(bucket, 'Suzuka_LmDarkSteel', p_ant, (0.22, 6.2, 0.22), yaw=yaw, faces='sides')
 
     # 16 Grounded Paddock Team Transporters strictly inside compact Paddock Plaza (-56 / -66 m)
     rng_t = np.random.default_rng(1963)

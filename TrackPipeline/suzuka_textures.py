@@ -432,53 +432,69 @@ def make_architectural_textures():
     fine = gaussian_filter(rng.normal(0.0, 5.5, (N, N)), 1.2, mode='wrap')
 
     # 1. Modern White/Silver Japanese F1 Pit Complex & Control Tower Facade (2048x2048)
-    alb = np.full((N, N, 3), [212, 216, 222], np.float32) + fine[..., None] * 0.65
-    hgt = np.full((N, N), 0.78, np.float32)
+    alb = np.full((N, N, 3), [216, 220, 226], np.float32) + fine[..., None] * 0.55
+    hgt = np.full((N, N), 0.80, np.float32)
     for fl in range(n_floors):
         y0 = fl * fh
-        alb[y0:y0 + 18, :, :] = [184, 190, 198]
-        alb[y0 + 18:y0 + 36, :, :] = [198, 30, 38] if fl == 0 else [196, 202, 210]
-        hgt[y0:y0 + 36, :] = 0.90
-        alb[y0 + 140:y0 + 160, :, :] = [168, 176, 186]
-        hgt[y0 + 140:y0 + 160, :] = 0.94
+        alb[y0:y0 + 20, :, :] = [180, 186, 196]
+        alb[y0 + 20:y0 + 38, :, :] = [204, 30, 38] if fl == 0 else [202, 208, 216]
+        hgt[y0:y0 + 38, :] = 0.92
+        alb[y0 + 136:y0 + 160, :, :] = [156, 164, 176]
+        hgt[y0 + 136:y0 + 160, :] = 0.96
         for bx in range(n_bays):
             x0 = bx * fw
             wx0, wx1 = x0 + 14, x0 + fw - 14
-            wy0, wy1 = y0 + 164, y0 + fh - 22
+            wy0, wy1 = y0 + 162, y0 + fh - 22
             lit = (fl * 11 + bx * 5) % 4 in (1, 2)
-            pane = np.array([62, 80, 92] if lit else [24, 42, 58], np.float32)
-            win = pane[None, None, :] * np.linspace(0.90, 1.12, wy1 - wy0)[:, None, None]
-            alb[wy0:wy1, wx0:wx1, :] = win
-            hgt[wy0:wy1, wx0:wx1] = 0.14
+            pane = np.array([68, 88, 102] if lit else [22, 42, 60], np.float32)
+            # Crisp curtainwall gradient + subtle vertical blind mullions
+            vgrad = np.linspace(0.86, 1.16, wy1 - wy0)[:, None, None]
+            alb[wy0:wy1, wx0:wx1, :] = pane[None, None, :] * vgrad
+            alb[wy0:wy0 + 26, wx0:wx1, :] *= 0.82
+            hgt[wy0:wy1, wx0:wx1] = 0.12
             for sub in range(1, 4):
                 mx = wx0 + (wx1 - wx0) * sub // 4
-                alb[wy0:wy1, mx - 3:mx + 3, :] = [52, 58, 66]
-                hgt[wy0:wy1, mx - 3:mx + 3] = 0.42
+                alb[wy0:wy1, mx - 4:mx + 4, :] = [50, 56, 64]
+                hgt[wy0:wy1, mx - 4:mx + 4] = 0.46
     atomic_save_img(Image.fromarray(np.clip(alb, 0, 255).astype(np.uint8), 'RGB'), TEX_OUT / 'srgb_suzuka_facade_modern_2k.png')
-    atomic_save_img(height_to_normal(hgt, strength=4.2), TEX_OUT / 'linear_suzuka_facade_modern_n_2k.png')
+    atomic_save_img(height_to_normal(hgt, strength=4.6), TEX_OUT / 'linear_suzuka_facade_modern_n_2k.png')
 
     # 2. Modern Japanese Concrete & Stucco Panel Town / Paddock Facade (2048x2048)
-    pa = np.full((N, N, 3), [192, 188, 180], np.float32) + fine[..., None] * 1.1
+    pa = np.full((N, N, 3), [198, 194, 186], np.float32) + fine[..., None] * 1.0
     ph = np.full((N, N), 0.78, np.float32)
     for row in range(0, N, 64):
-        pa[row:row + 4, :, :] *= 0.80
-        ph[row:row + 4, :] = 0.56
+        pa[row:row + 4, :, :] *= 0.78
+        ph[row:row + 4, :] = 0.54
     for col in range(0, N, 128):
-        pa[:, col:col + 4, :] *= 0.84
-        ph[:, col:col + 4] = 0.58
+        pa[:, col:col + 4, :] *= 0.82
+        ph[:, col:col + 4] = 0.56
     for fl in range(n_floors):
         y0 = fl * fh
         for bx in range(n_bays):
             x0 = bx * fw
-            wx0, wx1 = x0 + 36, x0 + fw - 36
-            wy0, wy1 = y0 + 135, y0 + fh - 44
-            pa[wy0 - 12:wy0, wx0 - 8:wx1 + 8, :] = [142, 146, 152]
-            pa[wy0:wy1, wx0:wx1, :] = [30, 42, 54] if (fl + bx) % 3 else [68, 72, 62]
-            ph[wy0:wy1, wx0:wx1] = 0.14
-            pa[wy0:wy1, wx0:wx0 + 6, :] = [212, 214, 218]
-            pa[wy0:wy1, wx1 - 6:wx1, :] = [212, 214, 218]
+            wx0, wx1 = x0 + 34, x0 + fw - 34
+            wy0, wy1 = y0 + 132, y0 + fh - 42
+            pa[wy0 - 14:wy0, wx0 - 10:wx1 + 10, :] = [132, 136, 144]
+            pa[wy0:wy1, wx0:wx1, :] = [28, 42, 56] if (fl + bx) % 3 else [66, 72, 66]
+            ph[wy0:wy1, wx0:wx1] = 0.12
+            pa[wy0:wy1, wx0:wx0 + 7, :] = [216, 218, 222]
+            pa[wy0:wy1, wx1 - 7:wx1, :] = [216, 218, 222]
     atomic_save_img(Image.fromarray(np.clip(pa, 0, 255).astype(np.uint8), 'RGB'), TEX_OUT / 'srgb_suzuka_facade_panel_2k.png')
-    atomic_save_img(height_to_normal(ph, strength=4.0), TEX_OUT / 'linear_suzuka_facade_panel_n_2k.png')
+    atomic_save_img(height_to_normal(ph, strength=4.2), TEX_OUT / 'linear_suzuka_facade_panel_n_2k.png')
+
+    # 2b. Architectural Precast Japanese Stadium Concrete (1024x1024 with panel seams & tie holes)
+    T = 1024
+    conc_src = Image.open(RES / 'track_materials/road_and_surfaces/srgb_monaco_concrete.png').convert('RGB').resize((T, T), Image.Resampling.LANCZOS)
+    ca = np.asarray(conc_src, np.float32) * 0.94 + fine[:T, :T, None] * 0.65
+    for cy in range(0, T, 128):
+        ca[cy:cy + 4, :, :] *= 0.72
+        ca[cy + 4:cy + 7, :, :] *= 1.06
+    for cx in range(0, T, 256):
+        ca[:, cx:cx + 4, :] *= 0.74
+    for cy in range(64, T, 128):
+        for cx in range(48, T, 128):
+            ca[cy - 3:cy + 3, cx - 3:cx + 3, :] *= 0.62
+    atomic_save_img(Image.fromarray(np.clip(ca, 0, 255).astype(np.uint8), 'RGB'), TEX_OUT / 'srgb_suzuka_concrete.png')
 
     # 3. Traditional Japanese Glazed Kawara Ceramic Tile Roof (1024x1024) + Normal
     T = 1024
@@ -626,10 +642,10 @@ def main():
     copy_resized(RES / 'track_materials/pit_lane/pit_attenuator.png', TEX_OUT / 'srgb_suzuka_pit_attenuator.png', 1024)
     copy_resized(RES / 'track_materials/pit_lane/pit_sign_80.png', TEX_OUT / 'srgb_suzuka_pit_sign_80.png', 1024)
 
-    extract_glb_images(RES / 'trees/blender_3d_trees/trees_temperate_silverstone.glb', {
-        'srgb_silverstone_photo_foliage_2k.png': ('srgb_suzuka_veg_foliage_2k.png', 2048),
-        'srgb_silverstone_photo_bark_2k.png': ('srgb_suzuka_veg_bark_2k.png', 2048),
-        'linear_silverstone_photo_bark_n_2k.png': ('linear_suzuka_veg_bark_n_2k.png', 2048),
+    extract_glb_images(RES / 'trees/blender_3d_trees/trees_temperate_monza.glb', {
+        'srgb_monza_nature_foliage_2k.png': ('srgb_suzuka_veg_foliage_2k.png', 2048),
+        'srgb_monza_bark_2k.png': ('srgb_suzuka_veg_bark_2k.png', 2048),
+        'linear_monza_bark_n_2k.png': ('linear_suzuka_veg_bark_n_2k.png', 2048),
     })
     calibrate_forest_foliage(TEX_OUT / 'srgb_suzuka_veg_foliage_2k.png')
     extract_glb_images(RES / 'props/trackside_furniture.glb', {

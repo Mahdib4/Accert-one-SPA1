@@ -350,7 +350,7 @@ def main():
     d2y = np.abs(np.diff(surf_ys, n=2)) if len(surf_ys) > 2 else np.array([0.0])
     print(f'[AUDIT] Route 5 m probe: {road_hits}/{len(samples)} on Suzuka_Asphalt, barrier_crossings={bar_cross}, max_kink_d2y={d2y.max()*1000:.1f} mm')
 
-    # 3. Kerbs & Overhead clearance (Bridges + Figure-8 Underpass Soffit)
+    # 3. Kerbs & Overhead clearance (Bridges + Figure-8 Underpass Soffit) + Kerb Continuity Check
     asph_v = t_asph.reshape(-1, 3)
     asph_tree = cKDTree(asph_v[:, [0, 2]])
     kerb_v = t_kerb.reshape(-1, 3)
@@ -371,8 +371,22 @@ def main():
     u_bad, v_bad, crowd_tris, crowd_vspan = audit_uv_orientation(glb)
     print(f'[AUDIT] Audience: Suzuka_P2Crowd tris={crowd_tris:,} (req >= 10,000), max_v_span={crowd_vspan:.3f} (req <= 0.150)')
 
-    # 5. Zero-Floating Grounding + Specific Figure-8 Crossover Soffit Clearance Check
+    # 5. Zero-Floating Grounding + Specific Figure-8 Crossover Soffit Clearance + Kerb Continuity Check
     float_errs, track = audit_grounding(glb)
+    kerb_gaps, kerb_stubs = [], []
+    for k_side, k_arr, cap_s in ((+1, track.kerb_left, track.cap_left), (-1, track.kerb_right, track.cap_right)):
+        ok_cap = (cap_s - 0.8 - 0.3 - track.width / 2.0) > 1.05 + 0.35
+        k_runs = track.runs(k_arr)
+        for rk, (ra, rb) in enumerate(k_runs):
+            if (rb - ra + 1) < 20:
+                kerb_stubs.append((k_side, ra, rb))
+            nxt_a = k_runs[(rk + 1) % len(k_runs)][0]
+            gap = (nxt_a - rb - 1) % track.n
+            if 1 <= gap < 35:
+                g_idx = np.arange(rb + 1, rb + 1 + gap) % track.n
+                if np.all(ok_cap[g_idx]):
+                    kerb_gaps.append((k_side, rb, nxt_a, gap))
+    print(f'[AUDIT] Kerb Continuity: short_gaps(<35m)={len(kerb_gaps)} {kerb_gaps} | micro_stubs(<20m)={len(kerb_stubs)} {kerb_stubs}')
     ux, uy, uz = float(track.xz[track.s_under, 0]), float(track.y[track.s_under]), float(track.xz[track.s_under, 1])
     fig8_hits = [h[0] - uy for h in ray_hit_up_tris(t_over, ux, uz, y_min=uy + 1.5, y_max=uy + 40.0)]
     fig8_headroom = min(fig8_hits) if fig8_hits else 0.0
@@ -408,6 +422,8 @@ def main():
         and crowd_tris >= 10000
         and crowd_vspan <= 0.15
         and float_errs == 0
+        and len(kerb_gaps) == 0
+        and len(kerb_stubs) == 0
         and total_tris <= 1050000
         and n_mats <= 70
         and glb_mb <= 60.0
